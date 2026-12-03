@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CargoPackage } from '../contracts/freight.contract';
 import { CONTAINERS_DATA } from '../data/containers.data';
+import { ContainerFloorPackerService } from '../services/container-floor-packer.service';
 import { ContainerPlannerService } from '../services/container-planner.service';
 import { CurrencyTaxService } from '../services/currency-tax.service';
 import { CustomsEcusService } from '../services/customs-ecus.service';
@@ -17,6 +18,7 @@ const freightService = new FreightCalculatorService(
   new SeaLclStrategy(converter, currencyTax),
 );
 const containerPlanner = new ContainerPlannerService(converter);
+const floorPacker = new ContainerFloorPackerService();
 const demurrageService = new DemurrageService(currencyTax);
 const customsService = new CustomsEcusService();
 
@@ -290,5 +292,17 @@ describe('CustomsEcusService', () => {
     expect(res.issues.some((i) => i.id === 'missing-wh')).toBe(true);
     expect(res.issues.some((i) => i.id === 'missing-freight-fob')).toBe(true);
     expect(res.issues.some((i) => i.id === 'hs-c2')).toBe(true);
+  });
+});
+
+describe('ContainerFloorPackerService', () => {
+  it('finds optimal mixed 0° + 90° layout (4 + 5 = 9 pallets of 120x100cm in 20DC)', () => {
+    const dc20 = CONTAINERS_DATA.find((c) => c.code === "20'DC")!;
+    const floorPlan = floorPacker.packFloor(dc20, 120, 100, 110, false);
+
+    expect(floorPlan.maxPerLayer).toBe(9);
+    expect(floorPlan.uprightCount).toBe(4);
+    expect(floorPlan.rotatedCount).toBe(5);
+    expect(floorPlan.floorUtilizationPct).toBeGreaterThan(77);
   });
 });
