@@ -5,14 +5,25 @@ import type {
   DemurrageTierBreakdown,
   IDemurrageCalculator,
 } from '../contracts/demurrage.contract';
+import { CurrencyTaxService } from './currency-tax.service';
+
+const DEFAULT_EXCHANGE_RATE_VND = 25450;
 
 /**
- * Progressive tiered DEM/DET & Air Terminal Storage fee calculator.
+ * Progressive tiered DEM/DET & Air Terminal Storage fee calculator with VND & VAT.
  */
 export class DemurrageService implements IDemurrageCalculator {
+  private readonly currencyTax: CurrencyTaxService;
+
+  constructor(currencyTax = new CurrencyTaxService()) {
+    this.currencyTax = currencyTax;
+  }
+
   calculate(input: DemurrageInput): DemurrageResult {
     const start = dayjs(input.startDate).startOf('day');
     const end = dayjs(input.endDate).startOf('day');
+    const exchangeRateVnd = Math.max(1, input.exchangeRateVnd ?? DEFAULT_EXCHANGE_RATE_VND);
+    const vatRate = input.vatRate ?? 0;
 
     if (!start.isValid() || !end.isValid() || end.isBefore(start)) {
       return {
@@ -21,6 +32,11 @@ export class DemurrageService implements IDemurrageCalculator {
         chargeableDays: 0,
         totalAmount: 0,
         currency: input.currency,
+        exchangeRateVnd,
+        vatRate,
+        subtotalBeforeVatVnd: 0,
+        vatAmountVnd: 0,
+        totalAfterVatVnd: 0,
         breakdowns: [],
       };
     }
@@ -71,12 +87,24 @@ export class DemurrageService implements IDemurrageCalculator {
       }
     }
 
+    const subtotalBeforeVatVnd = this.currencyTax.toVnd(
+      totalAmount,
+      input.currency,
+      exchangeRateVnd,
+    );
+    const vat = this.currencyTax.calculateVat(subtotalBeforeVatVnd, vatRate);
+
     return {
       totalCalendarDays,
       effectiveFreeDays,
       chargeableDays,
       totalAmount,
       currency: input.currency,
+      exchangeRateVnd,
+      vatRate,
+      subtotalBeforeVatVnd: vat.netVnd,
+      vatAmountVnd: vat.vatAmountVnd,
+      totalAfterVatVnd: vat.grossVnd,
       breakdowns,
     };
   }

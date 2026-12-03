@@ -1,3 +1,5 @@
+import type { CurrencyCode, VatRate } from '../services/currency-tax.service';
+
 export type TransportMode = 'air' | 'sea';
 
 export type LengthUnit = 'cm' | 'm' | 'inch';
@@ -43,6 +45,11 @@ export interface AirCalculationInput {
   fuelSurchargePerKg: number;
   securitySurchargePerKg: number;
   awbFee: number;
+  awbCurrency?: CurrencyCode;
+  localHandlingPerKgVnd?: number;
+  exchangeRateVnd?: number;
+  freightVatRate?: VatRate;
+  localVatRate?: VatRate;
   rateTiers?: AirRateBreakTier[];
 }
 
@@ -66,6 +73,16 @@ export interface AirCalculationResult {
   estimatedSurcharges: number;
   estimatedTotalCost: number;
   effectiveCostPerKg: number;
+  exchangeRateVnd: number;
+  freightCostVnd: number;
+  freightVatVnd: number;
+  surchargesUsd: number;
+  surchargesVnd: number;
+  localChargesVnd: number;
+  localVatVnd: number;
+  totalBeforeVatVnd: number;
+  totalVatVnd: number;
+  estimatedTotalVnd: number;
   normalizedPackages: NormalizedPackage[];
   rateBreakComparisons: AirRateBreakComparison[];
 }
@@ -77,6 +94,10 @@ export interface SeaLclCalculationInput {
   cfsFeePerWm: number;
   thcFeePerWm: number;
   minimumWm: number;
+  localCurrency?: CurrencyCode;
+  exchangeRateVnd?: number;
+  freightVatRate?: VatRate;
+  localVatRate?: VatRate;
 }
 
 export interface SeaLclCalculationResult {
@@ -90,6 +111,14 @@ export interface SeaLclCalculationResult {
   estimatedFreightCost: number;
   estimatedLocalCharges: number;
   estimatedTotalCost: number;
+  exchangeRateVnd: number;
+  freightCostVnd: number;
+  freightVatVnd: number;
+  localChargesVnd: number;
+  localVatVnd: number;
+  totalBeforeVatVnd: number;
+  totalVatVnd: number;
+  estimatedTotalVnd: number;
   recommendedContainerCode: string;
   shouldConsiderFcl: boolean;
   normalizedPackages: NormalizedPackage[];

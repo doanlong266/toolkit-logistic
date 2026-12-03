@@ -4,6 +4,7 @@ import type { IDemurrageCalculator } from '../contracts/demurrage.contract';
 import type { IUnitConverter } from '../contracts/freight.contract';
 import type { IReferenceRepository } from '../contracts/reference.contract';
 import { ContainerPlannerService } from '../services/container-planner.service';
+import { CurrencyTaxService, type ICurrencyTaxCalculator } from '../services/currency-tax.service';
 import { DemurrageService } from '../services/demurrage.service';
 import { FreightCalculatorService } from '../services/freight-calculator.service';
 import { ReferenceService } from '../services/reference.service';
@@ -13,6 +14,7 @@ import { SeaLclStrategy } from '../strategies/sea-lcl.strategy';
 
 export interface ToolkitServices {
   unitConverter: IUnitConverter;
+  currencyTax: ICurrencyTaxCalculator;
   freightCalculator: FreightCalculatorService;
   containerPlanner: IContainerPlanner;
   demurrageCalculator: IDemurrageCalculator;
@@ -24,14 +26,16 @@ export interface ToolkitServices {
  */
 export function createToolkitServices(): ToolkitServices {
   const unitConverter = new UnitConverterService();
-  const airStrategy = new AirFreightStrategy(unitConverter);
-  const seaStrategy = new SeaLclStrategy(unitConverter);
+  const currencyTax = new CurrencyTaxService();
+  const airStrategy = new AirFreightStrategy(unitConverter, currencyTax);
+  const seaStrategy = new SeaLclStrategy(unitConverter, currencyTax);
 
   return {
     unitConverter,
+    currencyTax,
     freightCalculator: new FreightCalculatorService(airStrategy, seaStrategy),
     containerPlanner: new ContainerPlannerService(unitConverter),
-    demurrageCalculator: new DemurrageService(),
+    demurrageCalculator: new DemurrageService(currencyTax),
     referenceRepo: new ReferenceService(),
   };
 }

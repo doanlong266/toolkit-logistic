@@ -1,3 +1,4 @@
+import type { CurrencyCode, VatRate } from '../services/currency-tax.service';
 import type { TransportMode } from './freight.contract';
 
 export type DemurrageChargeType = 'demurrage' | 'detention' | 'combined' | 'air-storage';
@@ -18,7 +19,9 @@ export interface DemurrageInput {
   excludeWeekendsInFreeTime: boolean;
   quantity: number;
   chargeableWeightKg?: number;
-  currency: 'USD' | 'VND';
+  currency: CurrencyCode;
+  exchangeRateVnd?: number;
+  vatRate?: VatRate;
   tiers: DemurrageTier[];
 }
 
@@ -35,7 +38,12 @@ export interface DemurrageResult {
   effectiveFreeDays: number;
   chargeableDays: number;
   totalAmount: number;
-  currency: 'USD' | 'VND';
+  currency: CurrencyCode;
+  exchangeRateVnd: number;
+  vatRate: VatRate;
+  subtotalBeforeVatVnd: number;
+  vatAmountVnd: number;
+  totalAfterVatVnd: number;
   breakdowns: DemurrageTierBreakdown[];
 }
 
