@@ -1,0 +1,30 @@
+.shipment-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.shipment-checklist__header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shipment-checklist__item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--logi-border);
+  border-radius: 10px;
+  background: #ffffff;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.shipment-checklist__item--checked {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+}

@@ -1,0 +1,94 @@
+.freight-calculator {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.freight-calculator__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.freight-calculator__presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.freight-calculator__kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.freight-calculator__kpi-card {
+  background: var(--logi-card);
+  border: 1px solid var(--logi-border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.freight-calculator__kpi-card--highlight {
+  border-color: rgba(37, 99, 235, 0.35);
+  background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+}
+
+.freight-calculator__kpi-card--sea {
+  border-color: rgba(8, 145, 178, 0.35);
+  background: linear-gradient(135deg, #ffffff 0%, #ecfeff 100%);
+}
+
+.freight-calculator__kpi-label {
+  font-size: 12.5px;
+  color: var(--logi-muted);
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.freight-calculator__kpi-value {
+  font-family: var(--logi-font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--logi-text);
+  line-height: 1.2;
+}
+
+.freight-calculator__kpi-sub {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--logi-muted);
+}
+
+.freight-calculator__panel-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.freight-calculator__rate-break-row--cheaper {
+  background: #f0fdf4;
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .freight-calculator__kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .freight-calculator__panel-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .freight-calculator__kpi-strip {
+    grid-template-columns: 1fr;
+  }
+}

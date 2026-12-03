@@ -1,0 +1,159 @@
+import { ConfigProvider } from 'antd';
+import viVN from 'antd/locale/vi_VN';
+import { useMemo, useState } from 'react';
+import { AppShell } from './components/app-shell/app-shell';
+import type { ToolkitRouteKey } from './components/app-shell/app-shell__sidebar';
+import { ContainerPlanner } from './components/container-planner/container-planner';
+import { DemurrageCalc } from './components/demurrage-calc/demurrage-calc';
+import { FreightCalculator } from './components/freight-calculator/freight-calculator';
+import { IncotermsMatrix } from './components/incoterms-matrix/incoterms-matrix';
+import { PortLookup } from './components/port-lookup/port-lookup';
+import { ShipmentChecklist } from './components/shipment-checklist/shipment-checklist';
+import { UldGuide } from './components/uld-guide/uld-guide';
+import { UnitConverter } from './components/unit-converter/unit-converter';
+import type { CargoPackage } from './core/contracts/freight.contract';
+import { createToolkitServices, ToolkitContext } from './core/di/toolkit-context';
+
+const ROUTE_HEADER_META: Record<
+  ToolkitRouteKey,
+  { title: string; subtitle: string; modeTag: 'air' | 'sea' | 'both' }
+> = {
+  'freight-calc': {
+    title: 'Tính Chargeable Weight (Air) & CBM / W/M (Sea)',
+    subtitle: 'Tính trọng lượng tính cước hàng không, thể tích LCL đường biển và so sánh nấc giá Rate Break',
+    modeTag: 'both',
+  },
+  'container-planner': {
+    title: 'Hoạch Định Đóng Container Đường Biển (FCL)',
+    subtitle: 'Kiểm tra tỷ lệ lấp đầy thể tích, tải trọng, giới hạn xếp kiện 6 hướng và thông số ISO Container',
+    modeTag: 'sea',
+  },
+  'uld-guide': {
+    title: 'Tra Cứu Mâm & Thùng Hàng Không (Air ULD)',
+    subtitle: 'Thông số kỹ thuật AKE (LD3), AKH, PMC, AMA và khả năng tương thích tàu bay',
+    modeTag: 'air',
+  },
+  'demurrage-calc': {
+    title: 'Tính Phí Lưu Bãi, Lưu Vỏ (DEM/DET) & Lưu Kho Sân Bay',
+    subtitle: 'Tính phí lũy tiến theo bậc quá hạn sau Free Time (hỗ trợ trừ T7/CN cho Working Days)',
+    modeTag: 'both',
+  },
+  'incoterms-matrix': {
+    title: 'Ma Trận Incoterms 2020',
+    subtitle: 'Phân định rõ điểm chuyển giao rủi ro, chi phí, hải quan xuất/nhập và bảo hiểm cho 11 điều kiện',
+    modeTag: 'both',
+  },
+  'port-lookup': {
+    title: 'Tra Cứu Cảng Biển (UN/LOCODE) & Sân Bay (IATA)',
+    subtitle: 'Danh bạ cảng biển và sân bay trọng điểm kèm lưu ý Cut-off, ISF, ACAS, ICS2',
+    modeTag: 'both',
+  },
+  'shipment-checklist': {
+    title: 'Checklist Vận Hành & Chứng Từ Xuất Nhập Khẩu',
+    subtitle: 'Theo dõi các mốc Cut-off, chứng từ B/L, AWB, hải quan và tự động lưu tiến độ',
+    modeTag: 'both',
+  },
+  'unit-converter': {
+    title: 'Quy Đổi Đơn Vị Nhanh (Length / Weight / CBM / CW)',
+    subtitle: 'Chuyển đổi cm/inch, kg/lbs, CBM/CFT và quy đổi nhanh hệ số hàng không/hàng hải',
+    modeTag: 'both',
+  },
+};
+
+const INITIAL_PACKAGES: CargoPackage[] = [
+  {
+    id: 'init-1',
+    label: 'Thùng Carton Tiêu Chuẩn',
+    quantity: 12,
+    length: 60,
+    width: 40,
+    height: 40,
+    lengthUnit: 'cm',
+    weightPerUnit: 12.5,
+    weightUnit: 'kg',
+    stackable: true,
+  },
+  {
+    id: 'init-2',
+    label: 'Pallet Linh Kiện',
+    quantity: 2,
+    length: 120,
+    width: 100,
+    height: 95,
+    lengthUnit: 'cm',
+    weightPerUnit: 280,
+    weightUnit: 'kg',
+    stackable: false,
+  },
+];
+
+export function App() {
+  const services = useMemo(() => createToolkitServices(), []);
+  const [activeRoute, setActiveRoute] = useState<ToolkitRouteKey>('freight-calc');
+  const [packages, setPackages] = useState<CargoPackage[]>(INITIAL_PACKAGES);
+
+  const renderContent = () => {
+    switch (activeRoute) {
+      case 'freight-calc':
+        return (
+          <FreightCalculator
+            packages={packages}
+            onPackagesChange={setPackages}
+            onOpenContainerPlanner={() => setActiveRoute('container-planner')}
+          />
+        );
+      case 'container-planner':
+        return <ContainerPlanner packages={packages} />;
+      case 'uld-guide':
+        return <UldGuide />;
+      case 'demurrage-calc':
+        return <DemurrageCalc />;
+      case 'incoterms-matrix':
+        return <IncotermsMatrix />;
+      case 'port-lookup':
+        return <PortLookup />;
+      case 'shipment-checklist':
+        return <ShipmentChecklist />;
+      case 'unit-converter':
+        return <UnitConverter />;
+    }
+  };
+
+  return (
+    <ConfigProvider
+      locale={viVN}
+      theme={{
+        token: {
+          colorPrimary: '#0891b2',
+          colorInfo: '#2563eb',
+          borderRadius: 10,
+          fontFamily:
+            "'Momo Trust Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif",
+        },
+        components: {
+          Layout: {
+            siderBg: '#0f2942',
+          },
+          Menu: {
+            darkItemBg: '#0f2942',
+            darkSubMenuItemBg: '#0b1f33',
+            darkItemSelectedBg: '#0891b2',
+            darkItemSelectedColor: '#ffffff',
+          },
+        },
+      }}
+    >
+      <ToolkitContext.Provider value={services}>
+        <AppShell
+          activeRoute={activeRoute}
+          onRouteChange={setActiveRoute}
+          headerMeta={ROUTE_HEADER_META[activeRoute]}
+        >
+          {renderContent()}
+        </AppShell>
+      </ToolkitContext.Provider>
+    </ConfigProvider>
+  );
+}
+
+export default App;

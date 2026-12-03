@@ -1,0 +1,22 @@
+.unit-converter {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.unit-converter__result-pill {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--logi-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+}
+
+@media (max-width: 1024px) {
+  .unit-converter {
+    grid-template-columns: 1fr;
+  }
+}
