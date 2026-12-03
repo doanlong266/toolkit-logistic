@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useGsapSectionReveal } from '../../core/animations/use-gsap-entrance';
 import type { CargoPackage } from '../../core/contracts/freight.contract';
 import { useToolkitServices } from '../../core/di/toolkit-context';
+import { ContainerPlannerFloorSvg } from './container-planner__floor-svg';
 import { ContainerPlannerSpecsTable } from './container-planner__specs-table';
 import { ContainerPlannerVisualizer } from './container-planner__visualizer';
 import './container-planner.css';
@@ -100,6 +101,8 @@ export function ContainerPlanner({ packages }: ContainerPlannerProps) {
           recommendedCode={recommended?.container.code}
         />
       </div>
+
+      <ContainerPlannerFloorSvg container={selectedSpec} packages={packages} />
 
       <ContainerPlannerSpecsTable
         containers={containers}
