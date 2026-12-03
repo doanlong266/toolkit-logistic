@@ -8,6 +8,7 @@ import { CurrencyTaxService } from '../services/currency-tax.service';
 import { CustomsEcusService } from '../services/customs-ecus.service';
 import { DemurrageService } from '../services/demurrage.service';
 import { FreightCalculatorService } from '../services/freight-calculator.service';
+import { ReferenceService } from '../services/reference.service';
 import { UldPackerService } from '../services/uld-packer.service';
 import { UnitConverterService } from '../services/unit-converter.service';
 import { AirFreightStrategy } from '../strategies/air-freight.strategy';
@@ -319,5 +320,17 @@ describe('UldPackerService', () => {
     expect(cross.bottomLayerCount).toBe(3);
     expect(cross.upperLayerCount).toBe(3);
     expect(cross.totalStackHeightCm).toBe(120);
+  });
+});
+
+describe('ReferenceService Glossary', () => {
+  it('returns logistics glossary terms and filters accurately by category', () => {
+    const repo = new ReferenceService();
+    const allTerms = repo.getGlossaryTerms();
+    const airTerms = repo.getGlossaryTerms('air');
+
+    expect(allTerms.length).toBeGreaterThanOrEqual(20);
+    expect(airTerms.length).toBeGreaterThan(0);
+    expect(airTerms.every((t) => t.category === 'air')).toBe(true);
   });
 });
