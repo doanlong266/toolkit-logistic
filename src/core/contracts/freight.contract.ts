@@ -124,6 +124,41 @@ export interface SeaLclCalculationResult {
   normalizedPackages: NormalizedPackage[];
 }
 
+export interface SeaFclCalculationInput {
+  containerCode: string;
+  containerCount: number;
+  oceanFreightPerContUsd: number;
+  carrierSurchargesPerContUsd: number;
+  localCurrency: CurrencyCode;
+  thcPerCont: number;
+  sealFeePerCont: number;
+  blDocFee: number;
+  truckingVnd: number;
+  customsFeeVnd: number;
+  exchangeRateVnd: number;
+  freightVatRate: VatRate;
+  localVatRate: VatRate;
+  lclCompareRatePerWmUsd?: number;
+  lclCompareLocalPerWmVnd?: number;
+}
+
+export interface SeaFclCalculationResult {
+  containerCode: string;
+  containerCount: number;
+  freightAndSurchargesUsd: number;
+  freightAndSurchargesVnd: number;
+  freightVatVnd: number;
+  localPortChargesVnd: number;
+  truckingAndCustomsVnd: number;
+  localAndInlandVnd: number;
+  localVatVnd: number;
+  totalBeforeVatVnd: number;
+  totalVatVnd: number;
+  estimatedTotalVnd: number;
+  estimatedTotalUsd: number;
+  breakEvenCbm: number | null;
+}
+
 export interface IFreightCalculationStrategy<TInput, TResult> {
   readonly mode: TransportMode;
   calculate(input: TInput): TResult;
