@@ -1,0 +1,108 @@
+export type TransportMode = 'air' | 'sea';
+
+export type LengthUnit = 'cm' | 'm' | 'inch';
+export type WeightUnit = 'kg' | 'lbs';
+
+export interface CargoPackage {
+  id: string;
+  label: string;
+  quantity: number;
+  length: number;
+  width: number;
+  height: number;
+  lengthUnit: LengthUnit;
+  weightPerUnit: number;
+  weightUnit: WeightUnit;
+  stackable: boolean;
+}
+
+export interface NormalizedPackage {
+  id: string;
+  label: string;
+  quantity: number;
+  lengthCm: number;
+  widthCm: number;
+  heightCm: number;
+  unitVolumeCbm: number;
+  totalVolumeCbm: number;
+  unitWeightKg: number;
+  totalWeightKg: number;
+  stackable: boolean;
+}
+
+export interface AirRateBreakTier {
+  label: string;
+  minKg: number;
+  ratePerKg: number;
+}
+
+export interface AirCalculationInput {
+  packages: CargoPackage[];
+  divisor: 6000 | 5000 | 4000;
+  ratePerKg: number;
+  fuelSurchargePerKg: number;
+  securitySurchargePerKg: number;
+  awbFee: number;
+  rateTiers?: AirRateBreakTier[];
+}
+
+export interface AirRateBreakComparison {
+  tierLabel: string;
+  minKg: number;
+  ratePerKg: number;
+  appliedWeightKg: number;
+  estimatedFreight: number;
+  isCheaperThanCurrent: boolean;
+}
+
+export interface AirCalculationResult {
+  totalPackages: number;
+  totalGrossWeightKg: number;
+  totalVolumeCbm: number;
+  volumetricWeightKg: number;
+  chargeableWeightKg: number;
+  isVolumetricDominant: boolean;
+  estimatedFreightCost: number;
+  estimatedSurcharges: number;
+  estimatedTotalCost: number;
+  effectiveCostPerKg: number;
+  normalizedPackages: NormalizedPackage[];
+  rateBreakComparisons: AirRateBreakComparison[];
+}
+
+export interface SeaLclCalculationInput {
+  packages: CargoPackage[];
+  lclRatePerWm: number;
+  docFee: number;
+  cfsFeePerWm: number;
+  thcFeePerWm: number;
+  minimumWm: number;
+}
+
+export interface SeaLclCalculationResult {
+  totalPackages: number;
+  totalGrossWeightKg: number;
+  totalGrossWeightTon: number;
+  totalVolumeCbm: number;
+  revenueTonWm: number;
+  billableWm: number;
+  billingBasis: 'volume' | 'weight';
+  estimatedFreightCost: number;
+  estimatedLocalCharges: number;
+  estimatedTotalCost: number;
+  recommendedContainerCode: string;
+  shouldConsiderFcl: boolean;
+  normalizedPackages: NormalizedPackage[];
+}
+
+export interface IFreightCalculationStrategy<TInput, TResult> {
+  readonly mode: TransportMode;
+  calculate(input: TInput): TResult;
+}
+
+export interface IUnitConverter {
+  toCentimeters(value: number, unit: LengthUnit): number;
+  toKilograms(value: number, unit: WeightUnit): number;
+  calculateVolumeCbm(lengthCm: number, widthCm: number, heightCm: number): number;
+  roundToHalfKg(weightKg: number): number;
+}
