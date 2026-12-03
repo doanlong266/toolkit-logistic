@@ -19,6 +19,7 @@ import type {
 } from '../../core/contracts/demurrage.contract';
 import type { TransportMode } from '../../core/contracts/freight.contract';
 import { useToolkitServices } from '../../core/di/toolkit-context';
+import type { CurrencyCode, VatRate } from '../../core/services/currency-tax.service';
 import { DemurrageCalcTierBreakdown } from './demurrage-calc__tier-breakdown';
 import './demurrage-calc.css';
 
@@ -43,7 +44,9 @@ export function DemurrageCalc() {
   const [excludeWeekends, setExcludeWeekends] = useState<boolean>(false);
   const [quantity, setQuantity] = useState<number>(2);
   const [chargeableWeightKg, setChargeableWeightKg] = useState<number>(450);
-  const [currency, setCurrency] = useState<'USD' | 'VND'>('USD');
+  const [currency, setCurrency] = useState<CurrencyCode>('USD');
+  const [exchangeRateVnd, setExchangeRateVnd] = useState<number>(25450);
+  const [vatRate, setVatRate] = useState<VatRate>(8);
   const [tiers, setTiers] = useState<DemurrageTier[]>(DEFAULT_SEA_TIERS);
 
   const sectionRef = useGsapSectionReveal(`dem-${mode}`);
@@ -54,11 +57,13 @@ export function DemurrageCalc() {
       setChargeType('air-storage');
       setFreeDays(2);
       setCurrency('VND');
+      setVatRate(8);
       setTiers(DEFAULT_AIR_TIERS);
     } else {
       setChargeType('demurrage');
       setFreeDays(5);
       setCurrency('USD');
+      setVatRate(8);
       setTiers(DEFAULT_SEA_TIERS);
     }
   };
@@ -75,6 +80,8 @@ export function DemurrageCalc() {
         quantity,
         chargeableWeightKg,
         currency,
+        exchangeRateVnd,
+        vatRate,
         tiers,
       }),
     [
@@ -88,14 +95,18 @@ export function DemurrageCalc() {
       quantity,
       chargeableWeightKg,
       currency,
+      exchangeRateVnd,
+      vatRate,
       tiers,
     ],
   );
 
-  const formattedTotal =
+  const formattedBeforeVat =
     currency === 'VND'
       ? `${Math.round(result.totalAmount).toLocaleString('en-US')} ₫`
       : `$${result.totalAmount.toFixed(2)}`;
+
+  const formattedAfterVatVnd = `${Math.round(result.totalAfterVatVnd).toLocaleString('en-US')} ₫`;
 
   return (
     <div ref={sectionRef} className="demurrage-calc">
@@ -104,32 +115,32 @@ export function DemurrageCalc() {
           <Statistic title="Tổng số ngày lưu (Inclusive)" value={result.totalCalendarDays} suffix="ngày" />
         </div>
         <div className="demurrage-calc__stat-box" data-gsap-stagger>
-          <Statistic title="Free Time quy đổi" value={result.effectiveFreeDays} suffix="ngày lịch" />
-        </div>
-        <div className="demurrage-calc__stat-box" data-gsap-stagger>
           <Statistic
-            title="Số ngày bị tính phí"
-            value={result.chargeableDays}
+            title="Quá hạn / Free Time"
+            value={`${result.chargeableDays} / ${result.effectiveFreeDays}`}
             suffix="ngày"
             valueStyle={{ color: result.chargeableDays > 0 ? '#d97706' : '#16a34a' }}
           />
         </div>
+        <div className="demurrage-calc__stat-box" data-gsap-stagger>
+          <Statistic title="Tổng Trước VAT" value={formattedBeforeVat} />
+        </div>
         <div
           className={`demurrage-calc__stat-box ${
-            result.totalAmount > 0 ? 'demurrage-calc__stat-box--alert' : ''
+            result.totalAfterVatVnd > 0 ? 'demurrage-calc__stat-box--alert' : ''
           }`}
           data-gsap-stagger
         >
           <Statistic
-            title="Tổng Phí Lưu Dự Kiến"
-            value={formattedTotal}
-            valueStyle={{ color: result.totalAmount > 0 ? '#dc2626' : '#16a34a' }}
+            title={`Tổng Sau VAT (${vatRate}%)`}
+            value={formattedAfterVatVnd}
+            valueStyle={{ color: result.totalAfterVatVnd > 0 ? '#dc2626' : '#16a34a' }}
           />
         </div>
       </div>
 
       <div className="demurrage-calc__grid">
-        <Card size="small" title="Thông Tin Lô Hàng & Thời Gian Lưu" data-gsap-stagger>
+        <Card size="small" title="Thông Tin Lô Hàng, Tiền Tệ & VAT" data-gsap-stagger>
           <Form layout="vertical" size="small">
             <Form.Item label="Loại hình vận tải">
               <Segmented<TransportMode>
@@ -162,13 +173,42 @@ export function DemurrageCalc() {
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item label="Tiền tệ">
-                  <Select<'USD' | 'VND'>
+                <Form.Item label="Tiền tệ biểu phí">
+                  <Select<CurrencyCode>
                     value={currency}
                     onChange={setCurrency}
                     options={[
                       { value: 'USD', label: 'USD ($)' },
                       { value: 'VND', label: 'VND (₫)' },
+                    ]}
+                  />
+                </Form.Item>
+              </Col>
+
+              <Col span={12}>
+                <Form.Item label="Tỷ giá USD → VND">
+                  <InputNumber
+                    min={1000}
+                    step={50}
+                    disabled={currency === 'VND'}
+                    value={exchangeRateVnd}
+                    onChange={(v) => setExchangeRateVnd(v ?? 25450)}
+                    formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                    parser={(val) => Number(val?.replace(/,/g, '') ?? 25450)}
+                    suffix="₫"
+                    style={{ width: '100%' }}
+                  />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item label="Thuế VAT áp dụng">
+                  <Select<VatRate>
+                    value={vatRate}
+                    onChange={setVatRate}
+                    options={[
+                      { value: 0, label: '0% (Không VAT)' },
+                      { value: 8, label: '8% VAT' },
+                      { value: 10, label: '10% VAT' },
                     ]}
                   />
                 </Form.Item>

@@ -1,16 +1,19 @@
 import { DeleteOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Card, InputNumber, Space, Table } from 'antd';
+import { Button, Card, InputNumber, Table } from 'antd';
 import type {
   DemurrageResult,
   DemurrageTier,
 } from '../../core/contracts/demurrage.contract';
+import type { CurrencyCode } from '../../core/services/currency-tax.service';
 
 export interface DemurrageCalcTierBreakdownProps {
   tiers: DemurrageTier[];
-  currency: 'USD' | 'VND';
+  currency: CurrencyCode;
   result: DemurrageResult;
   onChangeTiers: (next: DemurrageTier[]) => void;
 }
+
+const formatVnd = (val: number) => `${Math.round(val).toLocaleString('en-US')} ₫`;
 
 export function DemurrageCalcTierBreakdown({
   tiers,
@@ -19,7 +22,7 @@ export function DemurrageCalcTierBreakdown({
   onChangeTiers,
 }: DemurrageCalcTierBreakdownProps) {
   const formatMoney = (val: number) =>
-    currency === 'VND' ? `${Math.round(val).toLocaleString('en-US')} ₫` : `$${val.toFixed(2)}`;
+    currency === 'VND' ? formatVnd(val) : `$${val.toFixed(2)}`;
 
   const updateTier = (id: string, field: keyof DemurrageTier, value: number | null) => {
     onChangeTiers(tiers.map((t) => (t.id === id ? { ...t, [field]: value } : t)));
@@ -115,7 +118,7 @@ export function DemurrageCalcTierBreakdown({
         />
       </Card>
 
-      <Card size="small" title="Chi Tiết Từng Bậc Quá Hạn" data-gsap-stagger>
+      <Card size="small" title="Chi Tiết Từng Bậc Quá Hạn & VAT" data-gsap-stagger>
         <Table
           size="small"
           pagination={false}
@@ -139,12 +142,22 @@ export function DemurrageCalcTierBreakdown({
             },
           ]}
           footer={() => (
-            <Space style={{ width: '100%', justifyContent: 'space-between' }}>
-              <span>Tổng cộng phải thanh toán:</span>
-              <strong style={{ fontSize: 16, color: '#dc2626' }}>
-                {formatMoney(result.totalAmount)}
-              </strong>
-            </Space>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                <span>Quy đổi chưa VAT:</span>
+                <span>{formatVnd(result.subtotalBeforeVatVnd)}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+                <span>Thuế VAT ({result.vatRate}%):</span>
+                <span>{formatVnd(result.vatAmountVnd)}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                <span>Tổng thanh toán sau VAT:</span>
+                <strong style={{ fontSize: 16, color: '#dc2626' }}>
+                  {formatVnd(result.totalAfterVatVnd)}
+                </strong>
+              </div>
+            </div>
           )}
         />
       </Card>

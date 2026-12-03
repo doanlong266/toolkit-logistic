@@ -9,12 +9,16 @@ import {
   InputNumber,
   message,
   Row,
+  Segmented,
+  Table,
   Tag,
   Typography,
 } from 'antd';
 import { useMemo, useState } from 'react';
 import type { CargoPackage } from '../../core/contracts/freight.contract';
 import { useToolkitServices } from '../../core/di/toolkit-context';
+import type { CurrencyCode, VatRate } from '../../core/services/currency-tax.service';
+import { FreightCalculatorCurrencyVatBar } from './freight-calculator__currency-vat-bar';
 import { FreightCalculatorKpiStrip, type KpiStripItem } from './freight-calculator__kpi-strip';
 
 export interface FreightCalculatorSeaPanelProps {
@@ -22,16 +26,39 @@ export interface FreightCalculatorSeaPanelProps {
   onSwitchToContainerPlanner?: () => void;
 }
 
+const formatVnd = (amount: number) => `${Math.round(amount).toLocaleString('en-US')} ₫`;
+
 export function FreightCalculatorSeaPanel({
   packages,
   onSwitchToContainerPlanner,
 }: FreightCalculatorSeaPanelProps) {
   const { freightCalculator } = useToolkitServices();
   const [lclRatePerWm, setLclRatePerWm] = useState<number>(35);
-  const [cfsFeePerWm, setCfsFeePerWm] = useState<number>(22);
-  const [thcFeePerWm, setThcFeePerWm] = useState<number>(18);
-  const [docFee, setDocFee] = useState<number>(45);
+  const [localCurrency, setLocalCurrency] = useState<CurrencyCode>('VND');
+  const [cfsFeePerWm, setCfsFeePerWm] = useState<number>(550000);
+  const [thcFeePerWm, setThcFeePerWm] = useState<number>(450000);
+  const [docFee, setDocFee] = useState<number>(1100000);
   const [minimumWm, setMinimumWm] = useState<number>(1);
+  const [exchangeRateVnd, setExchangeRateVnd] = useState<number>(25450);
+  const [freightVatRate, setFreightVatRate] = useState<VatRate>(0);
+  const [localVatRate, setLocalVatRate] = useState<VatRate>(8);
+
+  const handleLocalCurrencyChange = (nextCurrency: CurrencyCode) => {
+    if (nextCurrency === localCurrency) {
+      return;
+    }
+    const safeRate = Math.max(1, exchangeRateVnd || 25450);
+    if (nextCurrency === 'VND') {
+      setCfsFeePerWm(Math.round(cfsFeePerWm * safeRate));
+      setThcFeePerWm(Math.round(thcFeePerWm * safeRate));
+      setDocFee(Math.round(docFee * safeRate));
+    } else {
+      setCfsFeePerWm(Number((cfsFeePerWm / safeRate).toFixed(2)));
+      setThcFeePerWm(Number((thcFeePerWm / safeRate).toFixed(2)));
+      setDocFee(Number((docFee / safeRate).toFixed(2)));
+    }
+    setLocalCurrency(nextCurrency);
+  };
 
   const result = useMemo(
     () =>
@@ -42,8 +69,24 @@ export function FreightCalculatorSeaPanel({
         thcFeePerWm,
         docFee,
         minimumWm,
+        localCurrency,
+        exchangeRateVnd,
+        freightVatRate,
+        localVatRate,
       }),
-    [freightCalculator, packages, lclRatePerWm, cfsFeePerWm, thcFeePerWm, docFee, minimumWm],
+    [
+      freightCalculator,
+      packages,
+      lclRatePerWm,
+      cfsFeePerWm,
+      thcFeePerWm,
+      docFee,
+      minimumWm,
+      localCurrency,
+      exchangeRateVnd,
+      freightVatRate,
+      localVatRate,
+    ],
   );
 
   const kpiItems: KpiStripItem[] = [
@@ -53,16 +96,8 @@ export function FreightCalculatorSeaPanel({
       numericValue: result.totalVolumeCbm,
       decimals: 3,
       unit: 'm³',
-      subtitle: `${result.totalPackages} kiện hàng`,
+      subtitle: `${result.totalPackages} kiện • ${result.totalGrossWeightTon.toFixed(3)} MT`,
       variant: 'sea',
-    },
-    {
-      key: 'ton',
-      label: 'Tổng Trọng Lượng (Tấn)',
-      numericValue: result.totalGrossWeightTon,
-      decimals: 3,
-      unit: 'MT',
-      subtitle: `${result.totalGrossWeightKg.toFixed(1)} kg (1 MT = 1,000 kg)`,
     },
     {
       key: 'wm',
@@ -72,40 +107,58 @@ export function FreightCalculatorSeaPanel({
       unit: 'W/M',
       subtitle:
         result.billingBasis === 'volume'
-          ? 'Áp dụng theo Thể tích (CBM ≥ Tấn)'
-          : 'Áp dụng theo Trọng lượng (Tấn > CBM)',
+          ? 'Tính theo Thể tích (CBM ≥ Tấn)'
+          : 'Tính theo Trọng lượng (Tấn > CBM)',
       variant: 'sea',
     },
     {
-      key: 'cost',
-      label: 'Ước Tính Tổng Chi Phí LCL',
+      key: 'cost-usd',
+      label: 'Tổng Quy Đổi (Chưa VAT)',
       numericValue: result.estimatedTotalCost,
       decimals: 2,
       unit: 'USD',
       subtitle: `O/F: $${result.estimatedFreightCost.toFixed(2)} + Local: $${result.estimatedLocalCharges.toFixed(2)}`,
+    },
+    {
+      key: 'cost-vnd',
+      label: 'Tổng Thanh Toán Sau VAT (VND)',
+      numericValue: result.estimatedTotalVnd,
+      decimals: 0,
+      unit: '₫',
+      subtitle: `Chưa VAT: ${formatVnd(result.totalBeforeVatVnd)} + VAT: ${formatVnd(result.totalVatVnd)}`,
       variant: 'sea',
     },
   ];
 
   const handleCopySummary = async () => {
     const lines = [
-      `[SEA LCL CALCULATION - W/M 1:1000]`,
-      `- Số kiện: ${result.totalPackages} pcs`,
-      `- Tổng thể tích: ${result.totalVolumeCbm.toFixed(3)} CBM`,
-      `- Tổng trọng lượng: ${result.totalGrossWeightKg.toFixed(1)} kg (${result.totalGrossWeightTon.toFixed(3)} MT)`,
-      `- Revenue Ton (Billable W/M): ${result.billableWm.toFixed(3)} RT (${result.billingBasis === 'volume' ? 'By Volume' : 'By Weight'})`,
-      `- Cước biển LCL (${result.billableWm.toFixed(2)} × $${lclRatePerWm}): $${result.estimatedFreightCost.toFixed(2)}`,
-      `- Local Charges (CFS/THC/Doc): $${result.estimatedLocalCharges.toFixed(2)}`,
-      `- TỔNG ƯỚC TÍNH: $${result.estimatedTotalCost.toFixed(2)} USD`,
+      `[SEA LCL QUOTATION - W/M 1:1000 | TỶ GIÁ ${exchangeRateVnd.toLocaleString('en-US')} ₫]`,
+      `- Số kiện: ${result.totalPackages} pcs | Thể tích: ${result.totalVolumeCbm.toFixed(3)} CBM`,
+      `- Trọng lượng: ${result.totalGrossWeightKg.toFixed(1)} kg (${result.totalGrossWeightTon.toFixed(3)} MT)`,
+      `- Revenue Ton (Billable W/M): ${result.billableWm.toFixed(3)} RT`,
+      `- Ocean Freight (${result.billableWm.toFixed(2)} × $${lclRatePerWm}): $${result.estimatedFreightCost.toFixed(2)} (${formatVnd(result.freightCostVnd)})`,
+      `- Local Charges VN (CFS/THC/Doc): ${formatVnd(result.localChargesVnd)}`,
+      `- Tổng chưa VAT: ${formatVnd(result.totalBeforeVatVnd)}`,
+      `- Thuế VAT (O/F ${freightVatRate}% / Local ${localVatRate}%): ${formatVnd(result.totalVatVnd)}`,
+      `- TỔNG THANH TOÁN SAU VAT: ${formatVnd(result.estimatedTotalVnd)}`,
       `- Gợi ý container nếu đi FCL: ${result.recommendedContainerCode}`,
     ];
     await navigator.clipboard.writeText(lines.join('\n'));
-    message.success('Đã copy tóm tắt cước Sea LCL vào clipboard!');
+    message.success('Đã copy báo giá Sea LCL (kèm VND & VAT) vào clipboard!');
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <FreightCalculatorKpiStrip items={kpiItems} />
+
+      <FreightCalculatorCurrencyVatBar
+        exchangeRateVnd={exchangeRateVnd}
+        onExchangeRateChange={setExchangeRateVnd}
+        freightVatRate={freightVatRate}
+        onFreightVatChange={setFreightVatRate}
+        localVatRate={localVatRate}
+        onLocalVatChange={setLocalVatRate}
+      />
 
       {result.shouldConsiderFcl && (
         <Alert
@@ -126,7 +179,7 @@ export function FreightCalculatorSeaPanel({
       <div className="freight-calculator__panel-grid">
         <Card
           size="small"
-          title="Đơn Giá Cước Biển Hàng Lẻ (LCL) & Local Charges"
+          title="Đơn Giá Cước Biển LCL (USD) & Local Charges Tại VN"
           extra={
             <Button icon={<CopyOutlined />} size="small" onClick={handleCopySummary}>
               Copy Báo Giá
@@ -137,7 +190,7 @@ export function FreightCalculatorSeaPanel({
           <Form layout="vertical" size="small">
             <Row gutter={12}>
               <Col span={12}>
-                <Form.Item label="Cước biển LCL / RT (USD per W/M)">
+                <Form.Item label="Cước biển O/F (USD per W/M)">
                   <InputNumber
                     min={0}
                     step={5}
@@ -159,38 +212,62 @@ export function FreightCalculatorSeaPanel({
                   />
                 </Form.Item>
               </Col>
+            </Row>
+
+            <Form.Item label="Đơn vị tiền tệ Local Charges (CFS, THC, B/L Doc)">
+              <Segmented<CurrencyCode>
+                block
+                value={localCurrency}
+                onChange={handleLocalCurrencyChange}
+                options={[
+                  { label: 'VND (₫) — Phổ biến tại cảng VN', value: 'VND' },
+                  { label: 'USD ($) — Niêm yết ngoại tệ', value: 'USD' },
+                ]}
+              />
+            </Form.Item>
+
+            <Row gutter={12}>
               <Col span={8}>
-                <Form.Item label="Phí CFS (USD / W/M)">
+                <Form.Item label={`Phí CFS (${localCurrency}/W/M)`}>
                   <InputNumber
                     min={0}
-                    step={2}
+                    step={localCurrency === 'VND' ? 50000 : 2}
                     value={cfsFeePerWm}
                     onChange={(v) => setCfsFeePerWm(v ?? 0)}
-                    prefix="$"
+                    formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                    parser={(val) => Number(val?.replace(/,/g, '') ?? 0)}
+                    prefix={localCurrency === 'USD' ? '$' : undefined}
+                    suffix={localCurrency === 'VND' ? '₫' : undefined}
                     style={{ width: '100%' }}
                   />
                 </Form.Item>
               </Col>
               <Col span={8}>
-                <Form.Item label="Phí THC (USD / W/M)">
+                <Form.Item label={`Phí THC (${localCurrency}/W/M)`}>
                   <InputNumber
                     min={0}
-                    step={2}
+                    step={localCurrency === 'VND' ? 50000 : 2}
                     value={thcFeePerWm}
                     onChange={(v) => setThcFeePerWm(v ?? 0)}
-                    prefix="$"
+                    formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                    parser={(val) => Number(val?.replace(/,/g, '') ?? 0)}
+                    prefix={localCurrency === 'USD' ? '$' : undefined}
+                    suffix={localCurrency === 'VND' ? '₫' : undefined}
                     style={{ width: '100%' }}
                   />
                 </Form.Item>
               </Col>
               <Col span={8}>
-                <Form.Item label="Phí B/L / Doc (USD / lô)">
+                <Form.Item label={`Phí B/L / Doc (${localCurrency}/lô)`}>
                   <InputNumber
                     min={0}
-                    step={5}
+                    step={localCurrency === 'VND' ? 100000 : 5}
                     value={docFee}
                     onChange={(v) => setDocFee(v ?? 0)}
-                    prefix="$"
+                    formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                    parser={(val) => Number(val?.replace(/,/g, '') ?? 0)}
+                    prefix={localCurrency === 'USD' ? '$' : undefined}
+                    suffix={localCurrency === 'VND' ? '₫' : undefined}
                     style={{ width: '100%' }}
                   />
                 </Form.Item>
@@ -198,9 +275,50 @@ export function FreightCalculatorSeaPanel({
             </Row>
 
             <Divider style={{ margin: '8px 0 12px' }} />
-            <Typography.Text type="secondary" style={{ fontSize: 12.5 }}>
-              Nguyên tắc W/M (Weight or Measurement): <strong>1 CBM = 1,000 kg</strong>. Hãng tàu/Consolidator thu theo giá trị lớn hơn giữa Tổng CBM và Tổng Tấn (tối thiểu {minimumWm} W/M).
-            </Typography.Text>
+
+            <Table
+              size="small"
+              pagination={false}
+              rowKey="item"
+              dataSource={[
+                {
+                  item: '1. Cước biển O/F (USD quy đổi)',
+                  netVnd: result.freightCostVnd,
+                  vatRate: `${freightVatRate}%`,
+                  vatVnd: result.freightVatVnd,
+                },
+                {
+                  item: '2. Local Charges VN (CFS + THC + B/L)',
+                  netVnd: result.localChargesVnd,
+                  vatRate: `${localVatRate}%`,
+                  vatVnd: result.localVatVnd,
+                },
+              ]}
+              columns={[
+                { title: 'Hạng mục', dataIndex: 'item' },
+                {
+                  title: 'Trước VAT',
+                  dataIndex: 'netVnd',
+                  align: 'right',
+                  render: (v: number) => formatVnd(v),
+                },
+                { title: 'VAT', dataIndex: 'vatRate', align: 'center', width: 65 },
+                {
+                  title: 'Tiền thuế',
+                  dataIndex: 'vatVnd',
+                  align: 'right',
+                  render: (v: number) => formatVnd(v),
+                },
+              ]}
+              footer={() => (
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                  <span>Tổng thanh toán sau VAT:</span>
+                  <span style={{ color: '#0891b2', fontSize: 15 }}>
+                    {formatVnd(result.estimatedTotalVnd)}
+                  </span>
+                </div>
+              )}
+            />
           </Form>
         </Card>
 
@@ -228,7 +346,7 @@ export function FreightCalculatorSeaPanel({
             </div>
             <Divider style={{ margin: '4px 0' }} />
             <Typography.Text type="secondary" style={{ fontSize: 12.5 }}>
-              Mẹo nghiệp vụ: Hàng có tỷ trọng &gt; <strong>1,000 kg/m³</strong> (hàng nặng như thép, gạch, hóa chất) khi đi LCL sẽ bị tính cước theo tấn (Weight Ton). Với hàng &gt; 14 CBM, luôn kiểm tra báo giá FCL 20&apos;DC để so sánh tổng chi phí.
+              Mẹo nghiệp vụ VN: Khi xuất hóa đơn GTGT cho hàng LCL, cước biển quốc tế (O/F) thường chịu <strong>0% VAT</strong>, còn các phí tại cảng VN (CFS, THC, B/L, D/O) chịu <strong>8% hoặc 10% VAT</strong>. Hàng &gt; 14 CBM nên xin thêm báo giá FCL 20&apos;DC để so sánh.
             </Typography.Text>
           </div>
         </Card>
