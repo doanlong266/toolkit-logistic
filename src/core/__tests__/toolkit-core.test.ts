@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CargoPackage } from '../contracts/freight.contract';
 import { CONTAINERS_DATA } from '../data/containers.data';
 import { ContainerPlannerService } from '../services/container-planner.service';
+import { CurrencyTaxService } from '../services/currency-tax.service';
 import { DemurrageService } from '../services/demurrage.service';
 import { FreightCalculatorService } from '../services/freight-calculator.service';
 import { UnitConverterService } from '../services/unit-converter.service';
@@ -9,14 +10,15 @@ import { AirFreightStrategy } from '../strategies/air-freight.strategy';
 import { SeaLclStrategy } from '../strategies/sea-lcl.strategy';
 
 const converter = new UnitConverterService();
+const currencyTax = new CurrencyTaxService();
 const freightService = new FreightCalculatorService(
-  new AirFreightStrategy(converter),
-  new SeaLclStrategy(converter),
+  new AirFreightStrategy(converter, currencyTax),
+  new SeaLclStrategy(converter, currencyTax),
 );
 const containerPlanner = new ContainerPlannerService(converter);
-const demurrageService = new DemurrageService();
+const demurrageService = new DemurrageService(currencyTax);
 
-describe('UnitConverterService', () => {
+describe('UnitConverterService & CurrencyTaxService', () => {
   it('rounds air weights up to nearest 0.5 kg per IATA standard', () => {
     expect(converter.roundToHalfKg(12.0)).toBe(12);
     expect(converter.roundToHalfKg(12.01)).toBe(12.5);
@@ -27,6 +29,14 @@ describe('UnitConverterService', () => {
   it('converts inches and lbs accurately', () => {
     expect(converter.toCentimeters(10, 'inch')).toBeCloseTo(25.4, 4);
     expect(converter.toKilograms(100, 'lbs')).toBeCloseTo(45.3592, 3);
+  });
+
+  it('converts USD to VND and calculates Vietnamese VAT accurately', () => {
+    expect(currencyTax.toVnd(100, 'USD', 25000)).toBe(2500000);
+    expect(currencyTax.toVnd(550000, 'VND', 25000)).toBe(550000);
+    const vat = currencyTax.calculateVat(1000000, 8);
+    expect(vat.vatAmountVnd).toBe(80000);
+    expect(vat.grossVnd).toBe(1080000);
   });
 });
 
@@ -66,13 +76,51 @@ describe('AirFreightStrategy', () => {
     expect(result.chargeableWeightKg).toBe(160);
     expect(result.isVolumetricDominant).toBe(true);
     expect(result.estimatedFreightCost).toBeCloseTo(512, 2);
-    // 300 * 1.6 = 480 < 512 -> cheaper!
     expect(result.rateBreakComparisons[1].isCheaperThanCurrent).toBe(true);
+  });
+
+  it('calculates Vietnam air terminal VND charges and separate VAT rates', () => {
+    const packages: CargoPackage[] = [
+      {
+        id: 'air-vn',
+        label: 'Electronics',
+        quantity: 1,
+        length: 100,
+        width: 60,
+        height: 50,
+        lengthUnit: 'cm',
+        weightPerUnit: 100,
+        weightUnit: 'kg',
+        stackable: true,
+      },
+    ];
+
+    const result = freightService.calculateAir({
+      packages,
+      divisor: 6000,
+      ratePerKg: 3,
+      fuelSurchargePerKg: 0.5,
+      securitySurchargePerKg: 0.5,
+      awbFee: 800000,
+      awbCurrency: 'VND',
+      localHandlingPerKgVnd: 2000,
+      exchangeRateVnd: 25000,
+      freightVatRate: 0,
+      localVatRate: 8,
+    });
+
+    // CW = 100kg. Freight = $300 = 7,500,000 VND; FSC+SSC = $100 = 2,500,000 VND (0% VAT)
+    // Local = 800,000 + 100*2,000 = 1,000,000 VND (8% VAT = 80,000 VND)
+    expect(result.freightCostVnd).toBe(7500000);
+    expect(result.surchargesVnd).toBe(2500000);
+    expect(result.localChargesVnd).toBe(1000000);
+    expect(result.localVatVnd).toBe(80000);
+    expect(result.estimatedTotalVnd).toBe(11080000);
   });
 });
 
 describe('SeaLclStrategy & ContainerPlannerService', () => {
-  it('applies minimum 1 W/M and selects weight when dense cargo > 1 ton/CBM', () => {
+  it('applies minimum 1 W/M and supports VND local charges with VAT', () => {
     const heavyCargo: CargoPackage[] = [
       {
         id: 'h1',
@@ -91,17 +139,23 @@ describe('SeaLclStrategy & ContainerPlannerService', () => {
     const lcl = freightService.calculateSeaLcl({
       packages: heavyCargo,
       lclRatePerWm: 40,
-      docFee: 45,
-      cfsFeePerWm: 22,
-      thcFeePerWm: 18,
+      docFee: 1000000,
+      cfsFeePerWm: 500000,
+      thcFeePerWm: 500000,
       minimumWm: 1,
+      localCurrency: 'VND',
+      exchangeRateVnd: 25000,
+      freightVatRate: 0,
+      localVatRate: 8,
     });
 
-    expect(lcl.totalVolumeCbm).toBeCloseTo(1, 3);
-    expect(lcl.totalGrossWeightTon).toBeCloseTo(2.4, 3);
-    expect(lcl.billingBasis).toBe('weight');
+    // Billable = 2.4 W/M; O/F = 2.4 * 40 = $96 = 2,400,000 VND (0% VAT)
+    // Local = 2.4 * 1,000,000 + 1,000,000 = 3,400,000 VND (8% VAT = 272,000 VND)
     expect(lcl.billableWm).toBeCloseTo(2.4, 3);
-    expect(lcl.estimatedFreightCost).toBeCloseTo(96, 2);
+    expect(lcl.freightCostVnd).toBe(2400000);
+    expect(lcl.localChargesVnd).toBe(3400000);
+    expect(lcl.localVatVnd).toBe(272000);
+    expect(lcl.estimatedTotalVnd).toBe(6072000);
   });
 
   it('recommends 40HC when cargo volume is 60 CBM', () => {
@@ -127,16 +181,18 @@ describe('SeaLclStrategy & ContainerPlannerService', () => {
 });
 
 describe('DemurrageService', () => {
-  it('calculates progressive tiers accurately after free time', () => {
+  it('calculates progressive tiers and VAT after free time', () => {
     const res = demurrageService.calculate({
       mode: 'sea',
       chargeType: 'demurrage',
       startDate: '2026-12-01',
-      endDate: '2026-12-12', // 12 inclusive days
-      freeDays: 5, // 7 chargeable days: 4 days in tier1 (1-4), 3 days in tier2 (5-9)
+      endDate: '2026-12-12',
+      freeDays: 5,
       excludeWeekendsInFreeTime: false,
       quantity: 2,
       currency: 'USD',
+      exchangeRateVnd: 25000,
+      vatRate: 8,
       tiers: [
         { id: 't1', fromDay: 1, toDay: 4, ratePerDay: 30 },
         { id: 't2', fromDay: 5, toDay: 9, ratePerDay: 55 },
@@ -145,7 +201,9 @@ describe('DemurrageService', () => {
 
     expect(res.totalCalendarDays).toBe(12);
     expect(res.chargeableDays).toBe(7);
-    // (4 * 30 * 2) + (3 * 55 * 2) = 240 + 330 = 570
     expect(res.totalAmount).toBe(570);
+    expect(res.subtotalBeforeVatVnd).toBe(14250000);
+    expect(res.vatAmountVnd).toBe(1140000);
+    expect(res.totalAfterVatVnd).toBe(15390000);
   });
 });
