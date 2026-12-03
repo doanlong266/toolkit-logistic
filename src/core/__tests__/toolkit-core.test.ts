@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { CargoPackage } from '../contracts/freight.contract';
 import { CONTAINERS_DATA } from '../data/containers.data';
+import { ULDS_DATA } from '../data/ulds.data';
 import { ContainerFloorPackerService } from '../services/container-floor-packer.service';
 import { ContainerPlannerService } from '../services/container-planner.service';
 import { CurrencyTaxService } from '../services/currency-tax.service';
 import { CustomsEcusService } from '../services/customs-ecus.service';
 import { DemurrageService } from '../services/demurrage.service';
 import { FreightCalculatorService } from '../services/freight-calculator.service';
+import { UldPackerService } from '../services/uld-packer.service';
 import { UnitConverterService } from '../services/unit-converter.service';
 import { AirFreightStrategy } from '../strategies/air-freight.strategy';
 import { SeaLclStrategy } from '../strategies/sea-lcl.strategy';
@@ -19,6 +21,7 @@ const freightService = new FreightCalculatorService(
 );
 const containerPlanner = new ContainerPlannerService(converter);
 const floorPacker = new ContainerFloorPackerService();
+const uldPacker = new UldPackerService();
 const demurrageService = new DemurrageService(currencyTax);
 const customsService = new CustomsEcusService();
 
@@ -304,5 +307,17 @@ describe('ContainerFloorPackerService', () => {
     expect(floorPlan.uprightCount).toBe(4);
     expect(floorPlan.rotatedCount).toBe(5);
     expect(floorPlan.floorUtilizationPct).toBeGreaterThan(77);
+  });
+});
+
+describe('UldPackerService', () => {
+  it('stacks 2 layers of 3 cartons (48x60cm) inside LD3/AKE bevel contour', () => {
+    const ld3 = ULDS_DATA.find((u) => u.code === 'LD3')!;
+    const cross = uldPacker.packCrossSection(ld3, 48, 60, true);
+
+    expect(cross.layersUsed).toBe(2);
+    expect(cross.bottomLayerCount).toBe(3);
+    expect(cross.upperLayerCount).toBe(3);
+    expect(cross.totalStackHeightCm).toBe(120);
   });
 });
