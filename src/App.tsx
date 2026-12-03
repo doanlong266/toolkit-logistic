@@ -5,6 +5,7 @@ import { AppShell } from './components/app-shell/app-shell';
 import type { ToolkitRouteKey } from './components/app-shell/app-shell__sidebar';
 import { ContainerPlanner } from './components/container-planner/container-planner';
 import { DemurrageCalc } from './components/demurrage-calc/demurrage-calc';
+import { EcusHelper } from './components/ecus-helper/ecus-helper';
 import { FreightCalculator } from './components/freight-calculator/freight-calculator';
 import { IncotermsMatrix } from './components/incoterms-matrix/incoterms-matrix';
 import { PortLookup } from './components/port-lookup/port-lookup';
@@ -36,6 +37,11 @@ const ROUTE_HEADER_META: Record<
   'demurrage-calc': {
     title: 'Tính Phí Lưu Bãi, Lưu Vỏ (DEM/DET) & Lưu Kho Sân Bay',
     subtitle: 'Tính phí lũy tiến theo bậc quá hạn sau Free Time (hỗ trợ trừ T7/CN cho Working Days)',
+    modeTag: 'both',
+  },
+  'ecus-helper': {
+    title: 'Chuẩn Bị Tờ Khai Hải Quan ECUS5 / VNACCS',
+    subtitle: 'Tính trị giá tính thuế XNK, thuế NK/TTĐB/BVMT/VAT, tra mã chi cục/loại hình & xuất CSV nhập ECUS5',
     modeTag: 'both',
   },
   'incoterms-matrix': {
@@ -108,6 +114,8 @@ export function App() {
         return <UldGuide />;
       case 'demurrage-calc':
         return <DemurrageCalc />;
+      case 'ecus-helper':
+        return <EcusHelper />;
       case 'incoterms-matrix':
         return <IncotermsMatrix />;
       case 'port-lookup':

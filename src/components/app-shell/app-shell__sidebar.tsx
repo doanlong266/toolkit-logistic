@@ -4,6 +4,7 @@ import {
   CheckSquareOutlined,
   ClockCircleOutlined,
   CompassOutlined,
+  FileProtectOutlined,
   GlobalOutlined,
   InboxOutlined,
   SwapOutlined,
@@ -17,6 +18,7 @@ export type ToolkitRouteKey =
   | 'container-planner'
   | 'uld-guide'
   | 'demurrage-calc'
+  | 'ecus-helper'
   | 'incoterms-matrix'
   | 'port-lookup'
   | 'shipment-checklist'
@@ -56,8 +58,13 @@ const MENU_ITEMS: MenuProps['items'] = [
   },
   {
     type: 'group',
-    label: 'Tra Cứu & Vận Hành',
+    label: 'Hải Quan & Chứng Từ',
     children: [
+      {
+        key: 'ecus-helper',
+        icon: <FileProtectOutlined />,
+        label: 'Hải Quan ECUS5 / Thuế',
+      },
       {
         key: 'incoterms-matrix',
         icon: <CompassOutlined />,
