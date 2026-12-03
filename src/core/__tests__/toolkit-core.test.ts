@@ -2,12 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { CargoPackage } from '../contracts/freight.contract';
 import { CONTAINERS_DATA } from '../data/containers.data';
 import { ULDS_DATA } from '../data/ulds.data';
+import { CargoInsuranceService } from '../services/cargo-insurance.service';
 import { ContainerFloorPackerService } from '../services/container-floor-packer.service';
 import { ContainerPlannerService } from '../services/container-planner.service';
 import { CurrencyTaxService } from '../services/currency-tax.service';
 import { CustomsEcusService } from '../services/customs-ecus.service';
 import { DemurrageService } from '../services/demurrage.service';
 import { FreightCalculatorService } from '../services/freight-calculator.service';
+import { LithiumDgService } from '../services/lithium-dg.service';
 import { ReferenceService } from '../services/reference.service';
 import { UldPackerService } from '../services/uld-packer.service';
 import { UnitConverterService } from '../services/unit-converter.service';
@@ -25,6 +27,8 @@ const floorPacker = new ContainerFloorPackerService();
 const uldPacker = new UldPackerService();
 const demurrageService = new DemurrageService(currencyTax);
 const customsService = new CustomsEcusService();
+const lithiumChecker = new LithiumDgService();
+const insuranceService = new CargoInsuranceService();
 
 describe('UnitConverterService & CurrencyTaxService', () => {
   it('rounds air weights up to nearest 0.5 kg per IATA standard', () => {
@@ -332,5 +336,70 @@ describe('ReferenceService Glossary', () => {
     expect(allTerms.length).toBeGreaterThanOrEqual(20);
     expect(airTerms.length).toBeGreaterThan(0);
     expect(airTerms.every((t) => t.category === 'air')).toBe(true);
+  });
+});
+
+describe('SeaFclStrategy, LithiumDgService & CargoInsuranceService', () => {
+  it('calculates FCL total with VAT and LCL break-even CBM', () => {
+    const res = freightService.calculateSeaFcl({
+      containerCode: "20'DC",
+      containerCount: 1,
+      oceanFreightPerContUsd: 400,
+      carrierSurchargesPerContUsd: 100,
+      localCurrency: 'VND',
+      thcPerCont: 3500000,
+      sealFeePerCont: 250000,
+      blDocFee: 1100000,
+      truckingVnd: 2500000,
+      customsFeeVnd: 1500000,
+      exchangeRateVnd: 25000,
+      freightVatRate: 0,
+      localVatRate: 8,
+      lclCompareRatePerWmUsd: 35,
+      lclCompareLocalPerWmVnd: 1000000,
+    });
+
+    // Freight = $500 = 12,500,000 VND; Port Local = 4,850,000 VND; Port-to-port = 17,350,000
+    // LCL per WM = 875,000 + 1,000,000 = 1,875,000 -> break-even ~ 9.3 CBM
+    expect(res.freightAndSurchargesVnd).toBe(12500000);
+    expect(res.localPortChargesVnd).toBe(4850000);
+    expect(res.localVatVnd).toBe(708000);
+    expect(res.breakEvenCbm).toBeCloseTo(9.3, 1);
+  });
+
+  it('flags UN3480 standalone Li-ion battery as Cargo Aircraft Only', () => {
+    const res = lithiumChecker.evaluate({
+      mode: 'air',
+      unCode: 'UN3480',
+      wattHoursPerBattery: 50,
+      wattHoursPerCell: 10,
+      netBatteryWeightPerPkgKg: 4,
+    });
+
+    expect(res.airPassengerAllowed).toBe(false);
+    expect(res.airCargoOnly).toBe(true);
+    expect(res.requiresDgd).toBe(true);
+    expect(res.section).toBe('Section IB');
+  });
+
+  it('computes 110% CIF insured value and Montreal air liability gap', () => {
+    const res = insuranceService.calculate({
+      mode: 'air',
+      invoiceValueUsd: 48000,
+      freightAndOtherUsd: 2000,
+      upliftPct: 110,
+      clause: 'ICC-A',
+      premiumRatePct: 0.2,
+      minimumPremiumUsd: 25,
+      exchangeRateVnd: 25000,
+      grossWeightKg: 100,
+      packageCount: 5,
+    });
+
+    expect(res.cifBaseUsd).toBe(50000);
+    expect(res.insuredValueUsd).toBe(55000);
+    expect(res.premiumUsd).toBe(110);
+    expect(res.carrierLiabilityLimitSdr).toBe(2200);
+    expect(res.protectionGapUsd).toBeGreaterThan(50000);
   });
 });
