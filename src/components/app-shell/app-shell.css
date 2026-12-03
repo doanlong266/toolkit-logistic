@@ -74,27 +74,6 @@
   flex: 1;
 }
 
-.app-shell__sidebar-footer {
-  padding: 10px 12px 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.app-shell__collapse-btn {
-  width: 100%;
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: #cbd5e1 !important;
-  border-radius: 8px !important;
-  height: 36px !important;
-}
-
-.app-shell__collapse-btn:hover {
-  color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.08) !important;
-}
-
 .app-shell__header {
   background: rgba(255, 255, 255, 0.92) !important;
   backdrop-filter: blur(8px);

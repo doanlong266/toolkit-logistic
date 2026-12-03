@@ -53,7 +53,6 @@ export function AppShell({ activeRoute, onRouteChange, headerMeta, children }: A
           activeKey={activeRoute}
           collapsed={collapsed}
           onSelect={handleSelectRoute}
-          onToggleCollapse={toggleCollapsed}
         />
       </Layout.Sider>
 

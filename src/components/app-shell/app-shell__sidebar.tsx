@@ -8,11 +8,9 @@ import {
   FileProtectOutlined,
   GlobalOutlined,
   InboxOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
   SwapOutlined,
 } from '@ant-design/icons';
-import { Button, Menu, Tooltip } from 'antd';
+import { Menu, Tooltip } from 'antd';
 import type { MenuProps } from 'antd';
 import appLogo from '../../assets/logo.png';
 
@@ -32,7 +30,6 @@ export interface AppShellSidebarProps {
   activeKey: ToolkitRouteKey;
   collapsed?: boolean;
   onSelect: (key: ToolkitRouteKey) => void;
-  onToggleCollapse?: () => void;
 }
 
 const OPS_CHILDREN: NonNullable<MenuProps['items']> = [
@@ -95,7 +92,6 @@ export function AppShellSidebar({
   activeKey,
   collapsed = false,
   onSelect,
-  onToggleCollapse,
 }: AppShellSidebarProps) {
   const menuItems: MenuProps['items'] = collapsed
     ? [...OPS_CHILDREN, { type: 'divider' }, ...REF_CHILDREN]
@@ -139,22 +135,6 @@ export function AppShellSidebar({
         onClick={(info) => onSelect(info.key as ToolkitRouteKey)}
         className="app-shell__menu"
       />
-
-      {onToggleCollapse && (
-        <div className="app-shell__sidebar-footer">
-          <Tooltip title={collapsed ? 'Mở rộng menu' : undefined} placement="right">
-            <Button
-              type="text"
-              onClick={onToggleCollapse}
-              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-              className="app-shell__collapse-btn"
-              aria-label={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
-            >
-              {!collapsed && 'Thu gọn menu'}
-            </Button>
-          </Tooltip>
-        </div>
-      )}
     </div>
   );
 }
