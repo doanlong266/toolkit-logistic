@@ -1,4 +1,4 @@
-import { CopyOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { CopyOutlined, InfoCircleOutlined, PrinterOutlined } from '@ant-design/icons';
 import {
   Alert,
   Button,
@@ -10,6 +10,7 @@ import {
   message,
   Row,
   Segmented,
+  Space,
   Table,
   Tag,
   Typography,
@@ -20,6 +21,10 @@ import { useToolkitServices } from '../../core/di/toolkit-context';
 import type { CurrencyCode, VatRate } from '../../core/services/currency-tax.service';
 import { FreightCalculatorCurrencyVatBar } from './freight-calculator__currency-vat-bar';
 import { FreightCalculatorKpiStrip, type KpiStripItem } from './freight-calculator__kpi-strip';
+import {
+  FreightCalculatorQuoteModal,
+  type QuotePrintLine,
+} from './freight-calculator__quote-modal';
 
 export interface FreightCalculatorSeaPanelProps {
   packages: CargoPackage[];
@@ -42,6 +47,7 @@ export function FreightCalculatorSeaPanel({
   const [exchangeRateVnd, setExchangeRateVnd] = useState<number>(25450);
   const [freightVatRate, setFreightVatRate] = useState<VatRate>(0);
   const [localVatRate, setLocalVatRate] = useState<VatRate>(8);
+  const [quoteOpen, setQuoteOpen] = useState(false);
 
   const handleLocalCurrencyChange = (nextCurrency: CurrencyCode) => {
     if (nextCurrency === localCurrency) {
@@ -181,9 +187,19 @@ export function FreightCalculatorSeaPanel({
           size="small"
           title="Đơn Giá Cước Biển LCL (USD) & Local Charges Tại VN"
           extra={
-            <Button icon={<CopyOutlined />} size="small" onClick={handleCopySummary}>
-              Copy Báo Giá
-            </Button>
+            <Space size={6}>
+              <Button icon={<CopyOutlined />} size="small" onClick={handleCopySummary}>
+                Copy Báo Giá
+              </Button>
+              <Button
+                type="primary"
+                icon={<PrinterOutlined />}
+                size="small"
+                onClick={() => setQuoteOpen(true)}
+              >
+                In / PDF
+              </Button>
+            </Space>
           }
           data-gsap-stagger
         >
@@ -351,6 +367,39 @@ export function FreightCalculatorSeaPanel({
           </div>
         </Card>
       </div>
+
+      <FreightCalculatorQuoteModal
+        open={quoteOpen}
+        onClose={() => setQuoteOpen(false)}
+        modeTitle="Sea Freight LCL (W/M 1:1000)"
+        cargoSummary={`${result.totalPackages} kiện • ${result.totalVolumeCbm.toFixed(3)} CBM • ${result.totalGrossWeightKg.toFixed(1)} kg (Billable ${result.billableWm.toFixed(3)} W/M)`}
+        exchangeRateVnd={exchangeRateVnd}
+        lines={
+          [
+            {
+              key: 'sea-lcl-of',
+              description: `Cước biển hàng lẻ O/F (${result.billableWm.toFixed(3)} W/M × $${lclRatePerWm})`,
+              unit: `${result.billableWm.toFixed(2)} W/M`,
+              netVnd: result.freightCostVnd,
+              vatRate: `${freightVatRate}%`,
+              vatVnd: result.freightVatVnd,
+              grossVnd: result.freightCostVnd + result.freightVatVnd,
+            },
+            {
+              key: 'sea-lcl-local',
+              description: 'Local Charges tại cảng VN (CFS + THC + B/L Doc)',
+              unit: 'Lô / W/M',
+              netVnd: result.localChargesVnd,
+              vatRate: `${localVatRate}%`,
+              vatVnd: result.localVatVnd,
+              grossVnd: result.localChargesVnd + result.localVatVnd,
+            },
+          ] satisfies QuotePrintLine[]
+        }
+        totalBeforeVatVnd={result.totalBeforeVatVnd}
+        totalVatVnd={result.totalVatVnd}
+        totalAfterVatVnd={result.estimatedTotalVnd}
+      />
     </div>
   );
 }

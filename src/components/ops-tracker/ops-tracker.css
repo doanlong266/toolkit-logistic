@@ -1,0 +1,30 @@
+.ops-tracker {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.ops-tracker__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ops-tracker__card {
+  border-radius: 12px !important;
+}
+
+.ops-tracker__milestone-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--logi-border);
+  gap: 8px;
+}
+
+@media (max-width: 991px) {
+  .ops-tracker__list {
+    grid-template-columns: 1fr;
+  }
+}

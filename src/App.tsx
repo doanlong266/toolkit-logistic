@@ -3,12 +3,15 @@ import viVN from 'antd/locale/vi_VN';
 import { useMemo, useState } from 'react';
 import { AppShell } from './components/app-shell/app-shell';
 import type { ToolkitRouteKey } from './components/app-shell/app-shell__sidebar';
+import { CargoInsurance } from './components/cargo-insurance/cargo-insurance';
 import { ContainerPlanner } from './components/container-planner/container-planner';
 import { DemurrageCalc } from './components/demurrage-calc/demurrage-calc';
+import { DgLithium } from './components/dg-lithium/dg-lithium';
 import { EcusHelper } from './components/ecus-helper/ecus-helper';
 import { FreightCalculator } from './components/freight-calculator/freight-calculator';
 import { IncotermsMatrix } from './components/incoterms-matrix/incoterms-matrix';
 import { LogisticsGlossary } from './components/logistics-glossary/logistics-glossary';
+import { OpsTracker } from './components/ops-tracker/ops-tracker';
 import { PortLookup } from './components/port-lookup/port-lookup';
 import { ShipmentChecklist } from './components/shipment-checklist/shipment-checklist';
 import { UldGuide } from './components/uld-guide/uld-guide';
@@ -21,8 +24,8 @@ const ROUTE_HEADER_META: Record<
   { title: string; subtitle: string; modeTag: 'air' | 'sea' | 'both' }
 > = {
   'freight-calc': {
-    title: 'Tính Chargeable Weight (Air) & CBM / W/M (Sea)',
-    subtitle: 'Tính trọng lượng tính cước hàng không, thể tích LCL đường biển và so sánh nấc giá Rate Break',
+    title: 'Tính Cước Air, Sea LCL & Báo Giá Nguyên Cont FCL',
+    subtitle: 'Tính Chargeable Weight, CBM W/M, báo giá FCL, điểm hòa vốn LCL/FCL & in phiếu báo giá PDF',
     modeTag: 'both',
   },
   'container-planner': {
@@ -38,6 +41,21 @@ const ROUTE_HEADER_META: Record<
   'demurrage-calc': {
     title: 'Tính Phí Lưu Bãi, Lưu Vỏ (DEM/DET) & Lưu Kho Sân Bay',
     subtitle: 'Tính phí lũy tiến theo bậc quá hạn sau Free Time (hỗ trợ trừ T7/CN cho Working Days)',
+    modeTag: 'both',
+  },
+  'cargo-insurance': {
+    title: 'Tính Phí Bảo Hiểm Hàng Hóa (ICC A / ICC C) & Bồi Thường',
+    subtitle: 'Tính phí bảo hiểm 110% CIF và đối chiếu giới hạn trách nhiệm hãng tàu/hãng bay theo SDR',
+    modeTag: 'both',
+  },
+  'ops-tracker': {
+    title: 'Theo Dõi Mốc Cut-off & Free Time Lô Hàng (OPS Tracker)',
+    subtitle: 'Đếm ngược hạn SI, VGM, CY/Air Cut-off, ETD/ETA và hạn Free Time DEM/DET',
+    modeTag: 'both',
+  },
+  'dg-lithium': {
+    title: 'Kiểm Tra Hàng Nguy Hiểm & Pin Lithium (IATA DGR / IMDG)',
+    subtitle: 'Phân loại UN3480/UN3481/UN3090/UN3091, kiểm tra PAX vs Freighter (CAO), nhãn và chứng từ',
     modeTag: 'both',
   },
   'ecus-helper': {
@@ -120,6 +138,12 @@ export function App() {
         return <UldGuide packages={packages} />;
       case 'demurrage-calc':
         return <DemurrageCalc />;
+      case 'cargo-insurance':
+        return <CargoInsurance />;
+      case 'ops-tracker':
+        return <OpsTracker />;
+      case 'dg-lithium':
+        return <DgLithium />;
       case 'ecus-helper':
         return <EcusHelper />;
       case 'incoterms-matrix':

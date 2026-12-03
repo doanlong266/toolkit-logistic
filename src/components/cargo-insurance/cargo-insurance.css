@@ -1,0 +1,46 @@
+.cargo-insurance {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cargo-insurance__kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cargo-insurance__kpi-card {
+  background: var(--logi-card);
+  border: 1px solid var(--logi-border);
+  border-radius: 12px;
+  padding: 15px 18px;
+}
+
+.cargo-insurance__kpi-card--gap {
+  border-color: rgba(234, 88, 12, 0.35);
+  background: linear-gradient(135deg, #ffffff 0%, #fff7ed 100%);
+}
+
+.cargo-insurance__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 1080px) {
+  .cargo-insurance__kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cargo-insurance__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .cargo-insurance__kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,4 +1,4 @@
-import { CopyOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { CopyOutlined, PrinterOutlined, ThunderboltOutlined } from '@ant-design/icons';
 import {
   Alert,
   Button,
@@ -10,6 +10,7 @@ import {
   message,
   Row,
   Segmented,
+  Space,
   Table,
   Tag,
   Typography,
@@ -20,6 +21,10 @@ import { useToolkitServices } from '../../core/di/toolkit-context';
 import type { CurrencyCode, VatRate } from '../../core/services/currency-tax.service';
 import { FreightCalculatorCurrencyVatBar } from './freight-calculator__currency-vat-bar';
 import { FreightCalculatorKpiStrip, type KpiStripItem } from './freight-calculator__kpi-strip';
+import {
+  FreightCalculatorQuoteModal,
+  type QuotePrintLine,
+} from './freight-calculator__quote-modal';
 
 export interface FreightCalculatorAirPanelProps {
   packages: CargoPackage[];
@@ -48,6 +53,7 @@ export function FreightCalculatorAirPanel({ packages }: FreightCalculatorAirPane
   const [exchangeRateVnd, setExchangeRateVnd] = useState<number>(25450);
   const [freightVatRate, setFreightVatRate] = useState<VatRate>(0);
   const [localVatRate, setLocalVatRate] = useState<VatRate>(8);
+  const [quoteOpen, setQuoteOpen] = useState(false);
 
   const handleAwbCurrencyChange = (nextCurrency: CurrencyCode) => {
     if (nextCurrency === awbCurrency) {
@@ -179,9 +185,19 @@ export function FreightCalculatorAirPanel({ packages }: FreightCalculatorAirPane
           size="small"
           title="Tham Số Tính Cước & Phí Kho Sân Bay (VND / USD)"
           extra={
-            <Button icon={<CopyOutlined />} size="small" onClick={handleCopySummary}>
-              Copy Báo Giá
-            </Button>
+            <Space size={6}>
+              <Button icon={<CopyOutlined />} size="small" onClick={handleCopySummary}>
+                Copy Báo Giá
+              </Button>
+              <Button
+                type="primary"
+                icon={<PrinterOutlined />}
+                size="small"
+                onClick={() => setQuoteOpen(true)}
+              >
+                In / PDF
+              </Button>
+            </Space>
           }
           data-gsap-stagger
         >
@@ -383,6 +399,39 @@ export function FreightCalculatorAirPanel({ packages }: FreightCalculatorAirPane
           </Typography.Text>
         </Card>
       </div>
+
+      <FreightCalculatorQuoteModal
+        open={quoteOpen}
+        onClose={() => setQuoteOpen(false)}
+        modeTitle={`Air Freight (Divisor 1:${divisor})`}
+        cargoSummary={`${result.totalPackages} kiện • GW ${result.totalGrossWeightKg.toFixed(1)} kg • CW ${result.chargeableWeightKg.toFixed(1)} kg (${result.totalVolumeCbm.toFixed(3)} CBM)`}
+        exchangeRateVnd={exchangeRateVnd}
+        lines={
+          [
+            {
+              key: 'air-freight',
+              description: `Cước Air Freight + FSC/SSC (${result.chargeableWeightKg.toFixed(1)} kg CW)`,
+              unit: `${result.chargeableWeightKg.toFixed(1)} kg`,
+              netVnd: result.freightCostVnd + result.surchargesVnd,
+              vatRate: `${freightVatRate}%`,
+              vatVnd: result.freightVatVnd,
+              grossVnd: result.freightCostVnd + result.surchargesVnd + result.freightVatVnd,
+            },
+            {
+              key: 'air-local',
+              description: 'Local Charges sân bay VN (AWB + Lao vụ & Soi chiếu)',
+              unit: 'Lô',
+              netVnd: result.localChargesVnd,
+              vatRate: `${localVatRate}%`,
+              vatVnd: result.localVatVnd,
+              grossVnd: result.localChargesVnd + result.localVatVnd,
+            },
+          ] satisfies QuotePrintLine[]
+        }
+        totalBeforeVatVnd={result.totalBeforeVatVnd}
+        totalVatVnd={result.totalVatVnd}
+        totalAfterVatVnd={result.estimatedTotalVnd}
+      />
     </div>
   );
 }

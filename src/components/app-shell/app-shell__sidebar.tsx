@@ -1,13 +1,16 @@
 import {
+  AlertOutlined,
   AppstoreOutlined,
   BookOutlined,
   CalculatorOutlined,
+  CalendarOutlined,
   CheckSquareOutlined,
   ClockCircleOutlined,
   CompassOutlined,
   FileProtectOutlined,
   GlobalOutlined,
   InboxOutlined,
+  SafetyCertificateOutlined,
   SwapOutlined,
 } from '@ant-design/icons';
 import { Menu, Tooltip } from 'antd';
@@ -19,6 +22,9 @@ export type ToolkitRouteKey =
   | 'container-planner'
   | 'uld-guide'
   | 'demurrage-calc'
+  | 'cargo-insurance'
+  | 'ops-tracker'
+  | 'dg-lithium'
   | 'ecus-helper'
   | 'incoterms-matrix'
   | 'port-lookup'
@@ -36,7 +42,7 @@ const OPS_CHILDREN: NonNullable<MenuProps['items']> = [
   {
     key: 'freight-calc',
     icon: <CalculatorOutlined />,
-    label: 'Tính CW Air & CBM Sea',
+    label: 'Tính Cước Air / LCL / FCL',
   },
   {
     key: 'container-planner',
@@ -53,9 +59,24 @@ const OPS_CHILDREN: NonNullable<MenuProps['items']> = [
     icon: <ClockCircleOutlined />,
     label: 'Phí DEM/DET & Lưu Kho',
   },
+  {
+    key: 'cargo-insurance',
+    icon: <SafetyCertificateOutlined />,
+    label: 'Bảo Hiểm & Bồi Thường',
+  },
 ];
 
 const REF_CHILDREN: NonNullable<MenuProps['items']> = [
+  {
+    key: 'ops-tracker',
+    icon: <CalendarOutlined />,
+    label: 'Theo Dõi Cut-off (OPS)',
+  },
+  {
+    key: 'dg-lithium',
+    icon: <AlertOutlined />,
+    label: 'Kiểm Tra Pin Lithium / DG',
+  },
   {
     key: 'ecus-helper',
     icon: <FileProtectOutlined />,

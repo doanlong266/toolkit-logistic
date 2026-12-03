@@ -78,3 +78,27 @@ body,
     min-width: 580px;
   }
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .logi-printable-quote,
+  .logi-printable-quote * {
+    visibility: visible;
+  }
+
+  .logi-printable-quote {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 24px;
+    background: #ffffff;
+  }
+
+  .logi-printable-quote__no-print {
+    display: none !important;
+  }
+}
