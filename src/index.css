@@ -31,3 +31,50 @@ body,
 .ant-statistic-content-value {
   font-family: var(--logi-font-display);
 }
+
+.logi-svg-viewport {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+}
+
+.logi-svg-viewport__canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@media (max-width: 767px) {
+  .ant-card-head-wrapper {
+    flex-wrap: wrap !important;
+    gap: 8px;
+    padding-block: 10px !important;
+  }
+
+  .ant-card-head-title {
+    white-space: normal !important;
+    line-height: 1.35 !important;
+  }
+
+  .ant-card-extra {
+    margin-inline-start: 0 !important;
+    width: 100%;
+  }
+
+  .ant-segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .ant-segmented::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .logi-svg-viewport__canvas {
+    min-width: 580px;
+  }
+}

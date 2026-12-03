@@ -59,8 +59,8 @@ export function ContainerPlannerVisualizer({
           </span>
         </div>
 
-        <Row gutter={16}>
-          <Col span={12}>
+        <Row gutter={[16, 10]}>
+          <Col xs={24} sm={12}>
             <div style={{ marginBottom: 4, fontSize: 12.5, color: '#475569' }}>
               Tỷ lệ lấp đầy Thể tích (Practical {container.practicalCapacityCbm} CBM)
             </div>
@@ -70,7 +70,7 @@ export function ContainerPlannerVisualizer({
               strokeColor={plan.isOvervolume ? '#dc2626' : '#0891b2'}
             />
           </Col>
-          <Col span={12}>
+          <Col xs={24} sm={12}>
             <div style={{ marginBottom: 4, fontSize: 12.5, color: '#475569' }}>
               Tỷ lệ Tải trọng (Max Payload {(container.maxPayloadKg / 1000).toFixed(1)} Tấn)
             </div>
@@ -82,8 +82,8 @@ export function ContainerPlannerVisualizer({
           </Col>
         </Row>
 
-        <Row gutter={12}>
-          <Col span={8}>
+        <Row gutter={[12, 12]}>
+          <Col xs={12} sm={8}>
             <Statistic
               title="Kích thước lọt lòng"
               value={`${container.internalLengthCm}×${container.internalWidthCm}×${container.internalHeightCm}`}
@@ -91,7 +91,7 @@ export function ContainerPlannerVisualizer({
               valueStyle={{ fontSize: 15 }}
             />
           </Col>
-          <Col span={8}>
+          <Col xs={12} sm={8}>
             <Statistic
               title="Cửa Container"
               value={`${container.doorWidthCm}×${container.doorHeightCm}`}
@@ -99,7 +99,7 @@ export function ContainerPlannerVisualizer({
               valueStyle={{ fontSize: 15 }}
             />
           </Col>
-          <Col span={8}>
+          <Col xs={24} sm={8}>
             <Statistic
               title="Giới hạn chính"
               value={

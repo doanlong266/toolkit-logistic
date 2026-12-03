@@ -178,7 +178,7 @@ export function EcusHelperHeaderForm({ header, onChange }: EcusHelperHeaderFormP
             </Form.Item>
           </Col>
 
-          <Col xs={8} md={4}>
+          <Col xs={24} sm={8} md={4}>
             <Form.Item label={`Phí VC (${header.invoiceCurrency})`}>
               <InputNumber
                 min={0}
@@ -191,7 +191,7 @@ export function EcusHelperHeaderForm({ header, onChange }: EcusHelperHeaderFormP
             </Form.Item>
           </Col>
 
-          <Col xs={8} md={4}>
+          <Col xs={12} sm={8} md={4}>
             <Form.Item label={`Phí BH (${header.invoiceCurrency})`}>
               <InputNumber
                 min={0}
@@ -204,7 +204,7 @@ export function EcusHelperHeaderForm({ header, onChange }: EcusHelperHeaderFormP
             </Form.Item>
           </Col>
 
-          <Col xs={8} md={4}>
+          <Col xs={12} sm={8} md={4}>
             <Form.Item label={`Điều chỉnh (${header.invoiceCurrency})`}>
               <InputNumber
                 step={10}

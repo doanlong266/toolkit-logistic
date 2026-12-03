@@ -189,7 +189,7 @@ export function FreightCalculatorSeaPanel({
         >
           <Form layout="vertical" size="small">
             <Row gutter={12}>
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item label="Cước biển O/F (USD per W/M)">
                   <InputNumber
                     min={0}
@@ -201,7 +201,7 @@ export function FreightCalculatorSeaPanel({
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item label="Mức tối thiểu (Min W/M)">
                   <InputNumber
                     min={0.5}
@@ -227,7 +227,7 @@ export function FreightCalculatorSeaPanel({
             </Form.Item>
 
             <Row gutter={12}>
-              <Col span={8}>
+              <Col xs={24} sm={8}>
                 <Form.Item label={`Phí CFS (${localCurrency}/W/M)`}>
                   <InputNumber
                     min={0}
@@ -242,7 +242,7 @@ export function FreightCalculatorSeaPanel({
                   />
                 </Form.Item>
               </Col>
-              <Col span={8}>
+              <Col xs={24} sm={8}>
                 <Form.Item label={`Phí THC (${localCurrency}/W/M)`}>
                   <InputNumber
                     min={0}
@@ -257,7 +257,7 @@ export function FreightCalculatorSeaPanel({
                   />
                 </Form.Item>
               </Col>
-              <Col span={8}>
+              <Col xs={24} sm={8}>
                 <Form.Item label={`Phí B/L / Doc (${localCurrency}/lô)`}>
                   <InputNumber
                     min={0}

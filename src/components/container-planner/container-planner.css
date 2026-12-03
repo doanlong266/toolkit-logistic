@@ -84,3 +84,16 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 575px) {
+  .container-planner__visual-box {
+    height: auto;
+    min-height: 64px;
+    padding: 10px 12px;
+  }
+
+  .container-planner__visual-label {
+    font-size: 13px;
+    text-align: center;
+  }
+}

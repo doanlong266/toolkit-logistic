@@ -127,10 +127,30 @@
   }
 
   .app-shell__header {
-    padding: 0 16px !important;
+    padding: 10px 16px !important;
+    height: auto !important;
+    min-height: 60px;
   }
 
   .app-shell__header-desc {
+    display: none;
+  }
+}
+
+@media (max-width: 575px) {
+  .app-shell__content {
+    padding: 12px;
+  }
+
+  .app-shell__header {
+    padding: 10px 12px !important;
+  }
+
+  .app-shell__header-title {
+    font-size: 15.5px !important;
+  }
+
+  .app-shell__header-actions {
     display: none;
   }
 }

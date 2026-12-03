@@ -221,14 +221,14 @@ export function UldGuideCrossSectionSvg({
         )}
       </div>
 
-      <div style={{ width: '100%', overflow: 'hidden', borderRadius: 12 }}>
+      <div className="logi-svg-viewport">
         <svg
           ref={svgRef}
           xmlns="http://www.w3.org/2000/svg"
           viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
           role="img"
           aria-labelledby={`uld-title-${uid}`}
-          style={{ width: '100%', height: 'auto', display: 'block' }}
+          className="logi-svg-viewport__canvas"
         >
           <title id={`uld-title-${uid}`}>
             Sơ đồ xếp {uld.type === 'container' ? 'thùng' : 'mâm'} hàng không {uld.code} / {uld.iataCode}

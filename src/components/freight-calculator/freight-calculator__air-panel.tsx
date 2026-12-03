@@ -200,7 +200,7 @@ export function FreightCalculatorAirPanel({ packages }: FreightCalculatorAirPane
             </Form.Item>
 
             <Row gutter={12}>
-              <Col span={8}>
+              <Col xs={24} sm={8}>
                 <Form.Item label="Air Rate (USD/kg)">
                   <InputNumber
                     min={0}
@@ -212,7 +212,7 @@ export function FreightCalculatorAirPanel({ packages }: FreightCalculatorAirPane
                   />
                 </Form.Item>
               </Col>
-              <Col span={8}>
+              <Col xs={12} sm={8}>
                 <Form.Item label="FSC xăng dầu ($/kg)">
                   <InputNumber
                     min={0}
@@ -224,7 +224,7 @@ export function FreightCalculatorAirPanel({ packages }: FreightCalculatorAirPane
                   />
                 </Form.Item>
               </Col>
-              <Col span={8}>
+              <Col xs={12} sm={8}>
                 <Form.Item label="SSC an ninh ($/kg)">
                   <InputNumber
                     min={0}
@@ -237,7 +237,7 @@ export function FreightCalculatorAirPanel({ packages }: FreightCalculatorAirPane
                 </Form.Item>
               </Col>
 
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item
                   label={
                     <span>
@@ -265,7 +265,7 @@ export function FreightCalculatorAirPanel({ packages }: FreightCalculatorAirPane
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item label="Lao vụ + Soi chiếu kho (VND/kg CW)">
                   <InputNumber
                     min={0}

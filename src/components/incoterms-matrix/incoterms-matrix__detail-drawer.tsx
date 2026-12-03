@@ -1,4 +1,4 @@
-import { Descriptions, Drawer, Tag, Typography } from 'antd';
+import { Descriptions, Drawer, Grid, Tag, Typography } from 'antd';
 import type { IncotermRule, PartyResponsibility } from '../../core/contracts/reference.contract';
 
 export interface IncotermsMatrixDetailDrawerProps {
@@ -20,15 +20,18 @@ export function IncotermsMatrixDetailDrawer({
   rule,
   onClose,
 }: IncotermsMatrixDetailDrawerProps) {
+  const screens = Grid.useBreakpoint();
+  const isMobile = !screens.sm;
+
   return (
     <Drawer
       title={rule ? `Incoterm 2020: ${rule.code} — ${rule.name}` : 'Chi tiết Incoterm'}
       open={Boolean(rule)}
       onClose={onClose}
-      size="large"
-      resizable
+      size={isMobile ? '100%' : 'large'}
+      resizable={!isMobile}
       styles={{
-        body: { padding: 24 },
+        body: { padding: isMobile ? 16 : 24 },
       }}
     >
       {rule && (
@@ -40,9 +43,12 @@ export function IncotermsMatrixDetailDrawer({
           <Descriptions
             bordered
             column={1}
+            layout={isMobile ? 'vertical' : 'horizontal'}
             size="middle"
             styles={{
-              label: { width: 200, fontWeight: 600, background: '#f8fafc' },
+              label: isMobile
+                ? { fontWeight: 600, background: '#f8fafc' }
+                : { width: 200, fontWeight: 600, background: '#f8fafc' },
               content: { lineHeight: 1.6 },
             }}
           >

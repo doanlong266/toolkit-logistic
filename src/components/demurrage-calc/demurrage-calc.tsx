@@ -155,7 +155,7 @@ export function DemurrageCalc() {
             </Form.Item>
 
             <Row gutter={12}>
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item label="Loại phí">
                   <Select<DemurrageChargeType>
                     value={chargeType}
@@ -172,7 +172,7 @@ export function DemurrageCalc() {
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item label="Tiền tệ biểu phí">
                   <Select<CurrencyCode>
                     value={currency}
@@ -185,7 +185,7 @@ export function DemurrageCalc() {
                 </Form.Item>
               </Col>
 
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item label="Tỷ giá USD → VND">
                   <InputNumber
                     min={1000}
@@ -200,7 +200,7 @@ export function DemurrageCalc() {
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item label="Thuế VAT áp dụng">
                   <Select<VatRate>
                     value={vatRate}
@@ -214,7 +214,7 @@ export function DemurrageCalc() {
                 </Form.Item>
               </Col>
 
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item label={mode === 'sea' ? 'Ngày tàu cập / Cấp rỗng' : 'Ngày hàng về kho (ATA)'}>
                   <DatePicker
                     style={{ width: '100%' }}
@@ -223,7 +223,7 @@ export function DemurrageCalc() {
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item label={mode === 'sea' ? 'Ngày lấy hàng / Trả rỗng' : 'Ngày lấy hàng khỏi kho'}>
                   <DatePicker
                     style={{ width: '100%' }}
@@ -233,7 +233,7 @@ export function DemurrageCalc() {
                 </Form.Item>
               </Col>
 
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 <Form.Item label="Số ngày miễn phí (Free Time)">
                   <InputNumber
                     min={0}
@@ -244,7 +244,7 @@ export function DemurrageCalc() {
                   />
                 </Form.Item>
               </Col>
-              <Col span={12}>
+              <Col xs={24} sm={12}>
                 {mode === 'sea' ? (
                   <Form.Item label="Số lượng Container">
                     <InputNumber
