@@ -41,10 +41,23 @@ export interface ChecklistItem {
   description: string;
 }
 
+export type GlossaryCategory = 'sea' | 'air' | 'surcharges' | 'documents' | 'customs';
+
+export interface GlossaryTerm {
+  id: string;
+  term: string;
+  fullName: string;
+  vietnameseTitle: string;
+  category: GlossaryCategory;
+  explanationVi: string;
+  exampleVi: string;
+}
+
 export interface IReferenceRepository {
   getContainers(): ContainerSpec[];
   getUlds(): UldSpec[];
   getIncoterms(): IncotermRule[];
   getPorts(mode?: TransportMode): PortLocation[];
   getChecklists(mode: TransportMode, direction: ShipmentDirection): ChecklistItem[];
+  getGlossaryTerms(category?: GlossaryCategory): GlossaryTerm[];
 }
