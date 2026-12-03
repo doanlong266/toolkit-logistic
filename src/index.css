@@ -1,0 +1,33 @@
+:root {
+  --logi-navy: #0f2942;
+  --logi-navy-soft: #173a5e;
+  --logi-sea: #0891b2;
+  --logi-air: #2563eb;
+  --logi-surface: #f4f7fb;
+  --logi-card: #ffffff;
+  --logi-border: #e2e8f0;
+  --logi-text: #0f172a;
+  --logi-muted: #64748b;
+  --logi-font-sans: 'Momo Trust Sans', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  --logi-font-display: 'Momo Trust Display', 'Momo Trust Sans', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: var(--logi-surface);
+  color: var(--logi-text);
+  font-family: var(--logi-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.ant-statistic-content-value {
+  font-family: var(--logi-font-display);
+}
