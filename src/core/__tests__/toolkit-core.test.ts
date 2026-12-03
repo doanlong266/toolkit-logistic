@@ -3,6 +3,7 @@ import type { CargoPackage } from '../contracts/freight.contract';
 import { CONTAINERS_DATA } from '../data/containers.data';
 import { ContainerPlannerService } from '../services/container-planner.service';
 import { CurrencyTaxService } from '../services/currency-tax.service';
+import { CustomsEcusService } from '../services/customs-ecus.service';
 import { DemurrageService } from '../services/demurrage.service';
 import { FreightCalculatorService } from '../services/freight-calculator.service';
 import { UnitConverterService } from '../services/unit-converter.service';
@@ -17,6 +18,7 @@ const freightService = new FreightCalculatorService(
 );
 const containerPlanner = new ContainerPlannerService(converter);
 const demurrageService = new DemurrageService(currencyTax);
+const customsService = new CustomsEcusService();
 
 describe('UnitConverterService & CurrencyTaxService', () => {
   it('rounds air weights up to nearest 0.5 kg per IATA standard', () => {
@@ -205,5 +207,88 @@ describe('DemurrageService', () => {
     expect(res.subtotalBeforeVatVnd).toBe(14250000);
     expect(res.vatAmountVnd).toBe(1140000);
     expect(res.totalAfterVatVnd).toBe(15390000);
+  });
+});
+
+describe('CustomsEcusService', () => {
+  it('allocates FOB freight to customs value and computes cascading NK + TTDB + VAT taxes', () => {
+    const res = customsService.calculate(
+      {
+        direction: 'import',
+        procedureCode: 'A11',
+        officeCode: '02CI',
+        warehouseCode: '02CIS01',
+        transportMethodCode: '2',
+        blOrAwbNo: 'COSU6391827361',
+        incotermCode: 'FOB',
+        invoiceCurrency: 'USD',
+        customsExchangeRateVnd: 25000,
+        freightInvoiceCurrency: 500,
+        insuranceInvoiceCurrency: 0,
+        otherAdjustmentInvoiceCurrency: 0,
+      },
+      [
+        {
+          id: 'c1',
+          description: 'May bom cong nghiep',
+          hsCode: '84137099',
+          originCountry: 'CN',
+          quantity: 10,
+          unit: 'PCE',
+          unitPriceInvoice: 950,
+          importExportTaxRate: 10,
+          specialConsumptionTaxRate: 0,
+          envTaxPerUnitVnd: 0,
+          vatRate: 8,
+        },
+      ],
+    );
+
+    // Invoice = $9,500 + Freight $500 = $10,000 * 25,000 = 250,000,000 VND
+    // NK 10% = 25,000,000 VND; VAT 8% on (250M + 25M = 275M) = 22,000,000 VND
+    expect(res.totalCustomsValueVnd).toBe(250000000);
+    expect(res.totalImportExportTaxVnd).toBe(25000000);
+    expect(res.totalVatVnd).toBe(22000000);
+    expect(res.grandTotalTaxVnd).toBe(47000000);
+    expect(res.issues.length).toBe(0);
+  });
+
+  it('flags missing freight on FOB import and invalid HS code length', () => {
+    const res = customsService.calculate(
+      {
+        direction: 'import',
+        procedureCode: 'A11',
+        officeCode: '02CI',
+        warehouseCode: '',
+        transportMethodCode: '2',
+        blOrAwbNo: '',
+        incotermCode: 'FOB',
+        invoiceCurrency: 'USD',
+        customsExchangeRateVnd: 25000,
+        freightInvoiceCurrency: 0,
+        insuranceInvoiceCurrency: 0,
+        otherAdjustmentInvoiceCurrency: 0,
+      },
+      [
+        {
+          id: 'c2',
+          description: 'Test Item',
+          hsCode: '8413',
+          originCountry: 'CHN',
+          quantity: 1,
+          unit: 'PCE',
+          unitPriceInvoice: 100,
+          importExportTaxRate: 0,
+          specialConsumptionTaxRate: 0,
+          envTaxPerUnitVnd: 0,
+          vatRate: 8,
+        },
+      ],
+    );
+
+    expect(res.issues.some((i) => i.id === 'missing-bl')).toBe(true);
+    expect(res.issues.some((i) => i.id === 'missing-wh')).toBe(true);
+    expect(res.issues.some((i) => i.id === 'missing-freight-fob')).toBe(true);
+    expect(res.issues.some((i) => i.id === 'hs-c2')).toBe(true);
   });
 });
