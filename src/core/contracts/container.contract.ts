@@ -90,10 +90,45 @@ export interface UldSpec {
   type: 'container' | 'pallet';
   dimensionsCm: string;
   baseDimensionsCm: string;
+  outerWidthCm: number;
+  baseWidthCm: number;
+  outerHeightCm: number;
+  bevelHeightCm: number;
+  hasBevel: boolean;
   maxGrossWeightKg: number;
   tareWeightKg: number;
   maxPayloadKg: number;
   internalVolumeCbm: number;
   compatibleAircraft: string[];
   notes: string;
+}
+
+export interface UldCrossSectionItem {
+  index: number;
+  layer: number;
+  xCm: number;
+  bottomCm: number;
+  widthCm: number;
+  heightCm: number;
+}
+
+export interface UldCrossSectionResult {
+  uld: UldSpec;
+  itemWidthCm: number;
+  itemHeightCm: number;
+  usableHeightCm: number;
+  totalStackHeightCm: number;
+  layersUsed: number;
+  bottomLayerCount: number;
+  upperLayerCount: number;
+  placedItems: UldCrossSectionItem[];
+}
+
+export interface IUldPacker {
+  packCrossSection(
+    uld: UldSpec,
+    itemWidthCm: number,
+    itemHeightCm: number,
+    stackable: boolean,
+  ): UldCrossSectionResult;
 }

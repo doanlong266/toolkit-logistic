@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { IContainerPlanner, IFloorPacker } from '../contracts/container.contract';
+import type { IContainerPlanner, IFloorPacker, IUldPacker } from '../contracts/container.contract';
 import type { ICustomsCalculator } from '../contracts/customs.contract';
 import type { IDemurrageCalculator } from '../contracts/demurrage.contract';
 import type { IUnitConverter } from '../contracts/freight.contract';
@@ -11,6 +11,7 @@ import { CustomsEcusService } from '../services/customs-ecus.service';
 import { DemurrageService } from '../services/demurrage.service';
 import { FreightCalculatorService } from '../services/freight-calculator.service';
 import { ReferenceService } from '../services/reference.service';
+import { UldPackerService } from '../services/uld-packer.service';
 import { UnitConverterService } from '../services/unit-converter.service';
 import { AirFreightStrategy } from '../strategies/air-freight.strategy';
 import { SeaLclStrategy } from '../strategies/sea-lcl.strategy';
@@ -21,6 +22,7 @@ export interface ToolkitServices {
   freightCalculator: FreightCalculatorService;
   containerPlanner: IContainerPlanner;
   floorPacker: IFloorPacker;
+  uldPacker: IUldPacker;
   demurrageCalculator: IDemurrageCalculator;
   customsCalculator: ICustomsCalculator;
   referenceRepo: IReferenceRepository;
@@ -41,6 +43,7 @@ export function createToolkitServices(): ToolkitServices {
     freightCalculator: new FreightCalculatorService(airStrategy, seaStrategy),
     containerPlanner: new ContainerPlannerService(unitConverter),
     floorPacker: new ContainerFloorPackerService(),
+    uldPacker: new UldPackerService(),
     demurrageCalculator: new DemurrageService(currencyTax),
     customsCalculator: new CustomsEcusService(),
     referenceRepo: new ReferenceService(),
