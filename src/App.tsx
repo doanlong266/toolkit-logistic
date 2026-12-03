@@ -8,6 +8,7 @@ import { DemurrageCalc } from './components/demurrage-calc/demurrage-calc';
 import { EcusHelper } from './components/ecus-helper/ecus-helper';
 import { FreightCalculator } from './components/freight-calculator/freight-calculator';
 import { IncotermsMatrix } from './components/incoterms-matrix/incoterms-matrix';
+import { LogisticsGlossary } from './components/logistics-glossary/logistics-glossary';
 import { PortLookup } from './components/port-lookup/port-lookup';
 import { ShipmentChecklist } from './components/shipment-checklist/shipment-checklist';
 import { UldGuide } from './components/uld-guide/uld-guide';
@@ -62,6 +63,11 @@ const ROUTE_HEADER_META: Record<
   'unit-converter': {
     title: 'Quy Đổi Đơn Vị Nhanh (Length / Weight / CBM / CW)',
     subtitle: 'Chuyển đổi cm/inch, kg/lbs, CBM/CFT và quy đổi nhanh hệ số hàng không/hàng hải',
+    modeTag: 'both',
+  },
+  'logistics-glossary': {
+    title: 'Từ Điển Thuật Ngữ Ngành Logistics (Sea / Air / Customs)',
+    subtitle: 'Giải thích nhanh các viết tắt, phụ phí, chứng từ và nghiệp vụ xuất nhập khẩu thực tế',
     modeTag: 'both',
   },
 };
@@ -124,6 +130,8 @@ export function App() {
         return <ShipmentChecklist />;
       case 'unit-converter':
         return <UnitConverter />;
+      case 'logistics-glossary':
+        return <LogisticsGlossary />;
     }
   };
 

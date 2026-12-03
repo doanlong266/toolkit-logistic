@@ -1,5 +1,6 @@
 import {
   AppstoreOutlined,
+  BookOutlined,
   CalculatorOutlined,
   CheckSquareOutlined,
   ClockCircleOutlined,
@@ -22,7 +23,8 @@ export type ToolkitRouteKey =
   | 'incoterms-matrix'
   | 'port-lookup'
   | 'shipment-checklist'
-  | 'unit-converter';
+  | 'unit-converter'
+  | 'logistics-glossary';
 
 export interface AppShellSidebarProps {
   activeKey: ToolkitRouteKey;
@@ -84,6 +86,11 @@ const MENU_ITEMS: MenuProps['items'] = [
         key: 'unit-converter',
         icon: <SwapOutlined />,
         label: 'Quy Đổi Đơn Vị Nhanh',
+      },
+      {
+        key: 'logistics-glossary',
+        icon: <BookOutlined />,
+        label: 'Thuật Ngữ Logistics',
       },
     ],
   },
