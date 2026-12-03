@@ -1,9 +1,10 @@
 import { createContext, useContext } from 'react';
-import type { IContainerPlanner } from '../contracts/container.contract';
+import type { IContainerPlanner, IFloorPacker } from '../contracts/container.contract';
 import type { ICustomsCalculator } from '../contracts/customs.contract';
 import type { IDemurrageCalculator } from '../contracts/demurrage.contract';
 import type { IUnitConverter } from '../contracts/freight.contract';
 import type { IReferenceRepository } from '../contracts/reference.contract';
+import { ContainerFloorPackerService } from '../services/container-floor-packer.service';
 import { ContainerPlannerService } from '../services/container-planner.service';
 import { CurrencyTaxService, type ICurrencyTaxCalculator } from '../services/currency-tax.service';
 import { CustomsEcusService } from '../services/customs-ecus.service';
@@ -19,6 +20,7 @@ export interface ToolkitServices {
   currencyTax: ICurrencyTaxCalculator;
   freightCalculator: FreightCalculatorService;
   containerPlanner: IContainerPlanner;
+  floorPacker: IFloorPacker;
   demurrageCalculator: IDemurrageCalculator;
   customsCalculator: ICustomsCalculator;
   referenceRepo: IReferenceRepository;
@@ -38,6 +40,7 @@ export function createToolkitServices(): ToolkitServices {
     currencyTax,
     freightCalculator: new FreightCalculatorService(airStrategy, seaStrategy),
     containerPlanner: new ContainerPlannerService(unitConverter),
+    floorPacker: new ContainerFloorPackerService(),
     demurrageCalculator: new DemurrageService(currencyTax),
     customsCalculator: new CustomsEcusService(),
     referenceRepo: new ReferenceService(),

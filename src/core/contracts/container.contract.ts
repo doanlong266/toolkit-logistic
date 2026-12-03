@@ -48,6 +48,41 @@ export interface IContainerPlanner {
   recommendBestContainer(containers: ContainerSpec[], packages: CargoPackage[]): ContainerPlanResult | null;
 }
 
+export interface FloorPlacedItem {
+  index: number;
+  xCm: number;
+  yCm: number;
+  widthCm: number;
+  heightCm: number;
+  rotationDeg: 0 | 90;
+}
+
+export interface FloorPlanResult {
+  containerLengthCm: number;
+  containerWidthCm: number;
+  itemLengthCm: number;
+  itemWidthCm: number;
+  maxPerLayer: number;
+  placedCount: number;
+  uprightCount: number;
+  rotatedCount: number;
+  floorUtilizationPct: number;
+  emptyFloorPct: number;
+  layersFit: number;
+  placedItems: FloorPlacedItem[];
+}
+
+export interface IFloorPacker {
+  packFloor(
+    container: ContainerSpec,
+    itemLengthCm: number,
+    itemWidthCm: number,
+    itemHeightCm: number,
+    stackable: boolean,
+    maxItemsToPlace?: number,
+  ): FloorPlanResult;
+}
+
 export interface UldSpec {
   code: string;
   iataCode: string;
