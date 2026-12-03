@@ -3,13 +3,17 @@ import type { UldSpec } from '../../core/contracts/container.contract';
 
 export interface UldGuideCardProps {
   uld: UldSpec;
+  isSelected?: boolean;
+  onSelect?: (code: string) => void;
 }
 
-export function UldGuideCard({ uld }: UldGuideCardProps) {
+export function UldGuideCard({ uld, isSelected, onSelect }: UldGuideCardProps) {
   return (
     <Card
       size="small"
-      className="uld-guide__card"
+      onClick={() => onSelect?.(uld.code)}
+      className={`uld-guide__card ${isSelected ? 'uld-guide__card--selected' : ''}`}
+      style={{ cursor: onSelect ? 'pointer' : undefined }}
       title={
         <Space>
           <Tag color="blue" style={{ fontWeight: 700, fontSize: 13 }}>

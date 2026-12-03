@@ -111,7 +111,7 @@ export function App() {
       case 'container-planner':
         return <ContainerPlanner packages={packages} />;
       case 'uld-guide':
-        return <UldGuide />;
+        return <UldGuide packages={packages} />;
       case 'demurrage-calc':
         return <DemurrageCalc />;
       case 'ecus-helper':

@@ -21,6 +21,11 @@
   box-shadow: 0 8px 20px rgba(15, 41, 66, 0.08);
 }
 
+.uld-guide__card--selected {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+}
+
 .uld-guide__meta-row {
   display: flex;
   justify-content: space-between;
